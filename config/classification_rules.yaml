@@ -1,0 +1,108 @@
+# Procurement classification rules (deterministic, editable, versioned).
+#
+# Bump taxonomy_version whenever categories or keywords change; every award row
+# stores the version that classified it so historical results are reproducible.
+# Re-classify with:  python -m backend.cli normalize --all --force
+#
+# Matching
+#   * Text = award description + program name + program platform type + first sentence.
+#   * Each keyword/phrase hit adds its weight (default 1.0; `strong:` terms add 2.0).
+#   * The highest-scoring category becomes primary if score >= min_score.
+#   * Other categories scoring >= secondary_min_score become secondary tags.
+#   * A subcategory is assigned only when its `all_of` groups each have a hit.
+#   * Below min_score the award is "Other / Unclassified" (never forced).
+#   * `platform_types` match the program dictionary (config/programs.yaml).
+# 2025.2: vocabulary added from the first real announcements (Jul 2026); new Subsistence category.
+taxonomy_version: "2025.2"
+min_score: 1.5
+secondary_min_score: 1.5
+unclassified: Other / Unclassified
+
+categories:
+  - name: Aircraft and Aviation
+    strong: [aircraft, helicopter, helicopters, rotorcraft, airframe, fighter, bomber, tanker aircraft, avionics]
+    keywords: [aviation, flight, engine, engines, landing gear, cockpit, wing, fuselage, aerial refueling, pilot]
+    platform_types: [aircraft, helicopter]
+    subcategories:
+      - {name: Helicopter Sustainment, all_of: [[helicopter, helicopters, rotorcraft, chinook, black hawk, seahawk, apache], [support, sustainment, logistic, logistical, maintenance, repair, spare, spares, engineering services]]}
+      - {name: Helicopter Procurement, all_of: [[helicopter, helicopters], [procurement, production, manufacture, lot]]}
+      - {name: Fixed-Wing Sustainment, all_of: [[aircraft, fighter, bomber, airframe], [support, sustainment, logistic, maintenance, repair, spare]]}
+      - {name: Aircraft Procurement, all_of: [[aircraft, fighter, bomber], [procurement, production, lot, delivery of]]}
+      - {name: Engines and Propulsion, all_of: [[engine, engines, propulsion, turbine]]}
+  - name: Naval Systems and Shipbuilding
+    strong: [destroyer, submarine, submarines, ship, ships, shipbuilding, vessel, vessels, aircraft carrier, frigate, littoral combat ship, shipsets]
+    keywords: [hull, naval, shipyard, dry dock, propeller, maritime, boat, boats]
+    platform_types: [ship, submarine]
+    subcategories:
+      - {name: Ship Construction, all_of: [[construction, design and construction, detail design, long lead, shipbuilding]]}
+      - {name: Ship Repair and Overhaul, all_of: [[repair, overhaul, maintenance, availability, modernization]]}
+  - name: Ground Vehicles
+    strong: [vehicle, vehicles, tank, tanks, truck, trucks, tactical wheeled, armored, HMMWV, HMMWVs, trailers]
+    keywords: [trailer, chassis, tracked, wheeled]
+    platform_types: [ground_vehicle]
+  - name: Missiles and Weapons
+    strong: [missile, missiles, interceptor, interceptors, weapon system, weapons, rocket, rockets, launcher, torpedo, torpedoes, vertical launching system, close-in weapon system]
+    keywords: [warhead, guidance, seeker, munitions, small arms, rifles, gun, guns, howitzer, artillery, combat system]
+    platform_types: [missile, weapon_system]
+  - name: Ammunition and Explosives
+    strong: [ammunition, explosives, explosive, cartridges, grenade, grenades, mortar, propellant, ordnance, bomb cases]
+    keywords: [fuze, fuzes, bomb, bombs, 40mm, 155mm, 120mm, 5.56mm, 7.62mm]
+    platform_types: [munition]
+  - name: Space and Satellites
+    strong: [satellite, satellites, space, launch vehicle, spacecraft, infrared system, global positioning system, suborbital, space launch, launch services, ground segment]
+    keywords: [orbit, orbital, ground station, space-based]
+    platform_types: [space]
+  - name: Cybersecurity
+    strong: [cybersecurity, cyber security, cyber, information assurance, network defense, cyberspace]
+    keywords: [vulnerability, intrusion, encryption, zero trust, security operations]
+  - name: Information Technology
+    strong: [information technology, software, cloud, computing, network, networks, data center, enterprise IT]
+    keywords: [IT services, hardware, licenses, help desk, telecommunications, database, systems integration, servers]
+  - name: Intelligence and Surveillance
+    strong: [intelligence, surveillance, reconnaissance, ISR, radar, sensor, sensors, signals intelligence]
+    keywords: [imagery, geospatial, targeting, electro-optical, early warning]
+  - name: Autonomous Systems and Drones
+    strong: [unmanned, autonomous, autonomy, drone, drones, unmanned aircraft, unmanned aerial, UAS, UAV, counter-UAS]
+    keywords: [remotely piloted, robotic, robotics, swarm]
+    platform_types: [unmanned]
+  - name: Research and Development
+    strong: [research, development, prototype, prototyping, science and technology, research and development, experimental]
+    keywords: [demonstration, test and evaluation, laboratory, innovation, advanced technology]
+  - name: Construction and Infrastructure
+    strong: [construction, design-build, design-bid-build, facility, facilities, military construction, building, buildings, renovation, dredging, architect-engineer, architect and engineering, architect-engineering]
+    keywords: [infrastructure, levee, runway, roads, barracks, airfield, waterway, shelters, modernization of buildings, geotechnical]
+  - name: Logistics and Transportation
+    strong: [logistics, transportation, freight, shipping, airlift, sealift, distribution, warehousing]
+    keywords: [supply chain, fuel delivery, movement, cargo, prime vendor]
+  - name: Maintenance and Sustainment
+    strong: [sustainment, maintenance, repair, overhaul, spare parts, spares, logistical support, logistics support]
+    keywords: [support services, depot, refurbishment, engineering support, life cycle]
+  - name: Healthcare and Medical
+    strong: [medical, health, healthcare, pharmaceutical, pharmaceuticals, hospital, clinical, TRICARE, patient safety, laboratory testing]
+    keywords: [dental, vaccine, vaccines, surgical, patient, behavioral health]
+  - name: Professional Services
+    strong: [professional services, advisory and assistance, consulting, program management, administrative support, management support, technical assistance, technical support services, contracting and functional support]
+    keywords: [acquisition support, financial management, audit, staff augmentation, technical assistance]
+  - name: Training and Education
+    strong: [training, simulator, simulators, simulation, education, instruction, curriculum]
+    keywords: [trainer, trainers, courseware, instructor]
+  - name: Subsistence and Commodities
+    strong: [fruits, vegetables, produce, beverages, food, subsistence, rations, meals ready-to-eat, prime vendor]
+    keywords: [dairy, bakery, groceries, consumables]
+  - name: Energy and Utilities
+    strong: [energy, electricity, utilities, fuel, fuels, power generation, natural gas, solar]
+    keywords: [utility, renewable, petroleum, jet fuel, diesel, battery, batteries]
+
+# Technology/topic tags (secondary, never change the primary category or value).
+technology_tags:
+  - {name: artificial intelligence, terms: [artificial intelligence, "\\bAI\\b", "\\bA\\.I\\."]}
+  - {name: machine learning, terms: [machine learning, deep learning, neural network]}
+  - {name: autonomy, terms: [autonomous, autonomy, unmanned, "\\bUAS\\b", "\\bUAV\\b", drone, drones]}
+  - {name: cyber, terms: [cyber, information assurance, network defense]}
+  - {name: hypersonics, terms: [hypersonic, hypersonics]}
+  - {name: directed energy, terms: [directed energy, "high[- ]energy laser", high-power microwave]}
+  - {name: cloud computing, terms: [cloud]}
+  - {name: space, terms: [satellite, satellites, spacecraft, "space-based", launch vehicle]}
+  - {name: quantum, terms: [quantum]}
+  - {name: 5G, terms: ["\\b5G\\b"]}
+  - {name: microelectronics, terms: [microelectronics, semiconductor, semiconductors]}

@@ -1,0 +1,65 @@
+# Company cohorts for the industrial-base investigation (backend/industrial_base/cohorts.py).
+#
+# Every organization (patent owner or award recipient) lands in exactly one cohort, decided in this order:
+#   1. scaled_entrant   newer firms that are now large in their own right (config/neo_primes.yaml, scaled: true)
+#   2. neo_prime        venture-backed defense-technology firms founded 2000 or later (config/neo_primes.yaml)
+#   3. traditional      established major defense contractors (patterns below)
+#   4. university       universities, university-affiliated research centers and FFRDCs
+#   5. government       US federal government owners/recipients
+#   6. other            every other company or organization
+#
+# The neo-prime list is a hand-maintained working sample, NOT an exhaustive census of defense startups: firms not
+# listed fall into "other". Patterns are case-insensitive regular expressions matched against the organization's
+# name (and, for awards, its parent company name). Edit freely; results are recomputed from this file.
+#
+# Firms acquired during 2016-2026 are deliberately NOT in these patterns (e.g. Dynetics, FLIR, Aerojet Rocketdyne,
+# Orbital ATK, Rockwell Collins): they keep their own identity before the acquisition date. Dated, sourced
+# acquisitions live in config/corporate_events.yaml and are applied only from their effective date.
+version: 2026.1
+
+traditional:
+  - {name: Lockheed Martin, pattern: '\blockheed\b|\bsikorsky\b'}
+  - {name: RTX (Raytheon), pattern: '\braytheon\b|\brtx\b|\bpratt (&|and) whitney\b|\bcollins aerospace\b|\bunited technologies\b|\bgoodrich\b|\bhamilton sundstrand\b'}
+  - {name: Boeing, pattern: '\bboeing\b|\binsitu\b'}
+  - {name: General Dynamics, pattern: '\bgeneral dynamics\b|\belectric boat\b|\bbath iron works\b|\bnassco\b|\bnational steel and shipbuilding\b|\bgulfstream\b'}
+  - {name: Northrop Grumman, pattern: '\bnorthrop\b'}
+  - {name: L3Harris, pattern: '\bl-?3\b|\bl3harris\b|\bharris corp|\bharris global\b'}
+  - {name: Huntington Ingalls, pattern: '\bhuntington ingalls\b|\bnewport news shipbuilding\b'}
+  - {name: BAE Systems, pattern: '\bbae\b|\bbritish aerospace\b'}
+  - {name: General Atomics, pattern: '\bgeneral atomics\b'}
+  - {name: Leidos, pattern: '\bleidos\b'}
+  - {name: SAIC, pattern: '\bscience applications international\b|\bsaic\b'}
+  - {name: Booz Allen Hamilton, pattern: '\bbooz allen\b'}
+  - {name: CACI, pattern: '\bcaci\b'}
+  - {name: Honeywell, pattern: '\bhoneywell\b'}
+  - {name: Textron, pattern: '\btextron\b|\bbell helicopter\b|\bbell textron\b|\baai corp'}
+  - {name: Oshkosh, pattern: '\boshkosh\b'}
+  - {name: General Electric, pattern: '\bgeneral electric\b|\bge aviation\b|\bge aerospace\b'}
+  - {name: Rolls-Royce, pattern: '\brolls[- ]royce\b'}
+  - {name: Sierra Nevada, pattern: '\bsierra nevada\b'}
+  - {name: KBR, pattern: '\bkbr\b|\bkellogg brown\b|\bwyle\b'}
+  - {name: Parsons, pattern: '\bparsons\b'}
+  - {name: Amentum, pattern: '\bamentum\b|\bdyncorp\b|\bpae\b|\bvectrus\b|\bv2x\b'}
+  - {name: Peraton, pattern: '\bperaton\b|\bperspecta\b|\bharris it services\b'}
+  - {name: Teledyne, pattern: '\bteledyne\b'}
+  - {name: Curtiss-Wright, pattern: '\bcurtiss[- ]wright\b'}
+  - {name: Elbit Systems of America, pattern: '\belbit\b'}
+  - {name: Leonardo DRS, pattern: '\bleonardo\b|\bdrs\b'}
+  - {name: Mercury Systems, pattern: '\bmercury systems\b'}
+  - {name: Kratos, pattern: '\bkratos\b'}
+  - {name: AeroVironment, pattern: '\baerovironment\b'}
+  - {name: Ball Aerospace, pattern: '\bball aerospace\b'}
+
+# Other Transaction consortium managers: FPDS lists the manager as the vendor, so the company that actually performs
+# the work is not visible. Their OT dollars are reported as "consortium (performer unresolved)", never as the
+# manager's own share. Names as they appear in FPDS (checked against fpds_ot_transactions). The FPDS consortium flag
+# alone is not used: it is missing before ~FY2022 and is also set on performing members (e.g. Lockheed, Northrop).
+consortium_managers: '\bconsortium\b|\badvanced technology international\b|\banalytic services\b|\bnational security technology accelerator\b|\bnstxl\b|\bsossec\b|\bnational center for manufacturing sciences\b'
+
+# COVID-19 vaccine and therapeutic makers paid through DoD contracts (Operation Warp Speed and follow-on purchases,
+# FY2020-2022). Real obligations, but they distort production-share trends, so procurement metrics also report
+# shares excluding these recipients ("ex_pandemic").
+pandemic_response: '\bpfizer\b|\bmodernatx\b|\bmoderna\b|\bregeneron\b|\beli lilly\b|\bastrazeneca\b|\bjanssen\b|\bjohnson (&|and) johnson\b|\bnovavax\b|\bsanofi\b|\bglaxosmithkline\b|\bemergent biosolutions\b|\bgenentech\b|\bmerck sharp\b'
+
+university: '\buniversit|\bcollege\b|\binstitute of technology\b|\bpolytechnic\b|\bapplied physics laboratory\b|\bresearch foundation\b|\bregents\b|\bmitre\b|\brand corp|\baerospace corp|\blincoln laboratory\b|\bfederally funded\b|\bbattelle\b|\bsri international\b|\bdraper\b|\blawrence livermore\b|\blos alamos\b|\bnational technology (&|and) engineering solutions of sandia\b|\bsandia\b|\bul?t-battelle\b|\boak ridge\b'
+government: '\bunited states of america\b|\bsecretary of the (army|navy|air force)\b|\bgovernment of the united states\b|\bdepartment of (defense|the army|the navy|the air force|energy)\b|\bnational laborator'

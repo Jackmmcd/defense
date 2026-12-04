@@ -1,0 +1,39 @@
+# Agency heading normalization. The heading is always stored exactly as published
+# (award_actions.original_agency_heading); this file maps it to a canonical agency.
+# Matching is case-insensitive on the heading with punctuation collapsed.
+# Published misspellings (e.g. "MISSLE DEFENSE AGENCY") are listed as headings of the right agency.
+# Unrecognized headings are kept as their own agency (agency_type: unrecognized)
+# and sent to the review queue - never silently merged.
+version: "1"
+agencies:
+  - {name: Army, abbreviation: USA, type: military_department, headings: [ARMY, U.S. ARMY, DEPARTMENT OF THE ARMY]}
+  - {name: Navy, abbreviation: USN, type: military_department, headings: [NAVY, U.S. NAVY, DEPARTMENT OF THE NAVY]}
+  - {name: Marine Corps, abbreviation: USMC, type: military_department, parent: Navy, headings: [MARINE CORPS, U.S. MARINE CORPS]}
+  - {name: Air Force, abbreviation: USAF, type: military_department, headings: [AIR FORCE, U.S. AIR FORCE, DEPARTMENT OF THE AIR FORCE]}
+  - {name: Space Force, abbreviation: USSF, type: military_department, parent: Air Force, headings: [SPACE FORCE, U.S. SPACE FORCE]}
+  - {name: Defense Logistics Agency, abbreviation: DLA, type: defense_agency, headings: [DEFENSE LOGISTICS AGENCY, DLA, DEFENSE LOGISTCS AGENCY]}
+  - {name: Defense Advanced Research Projects Agency, abbreviation: DARPA, type: defense_agency, headings: [DEFENSE ADVANCED RESEARCH PROJECTS AGENCY, DARPA, DEFENSE ADVANCED RESEARCH AGENCY, DEFENSE ADVANCED RESEEARCH PROJECTS AGENCY]}
+  - {name: Missile Defense Agency, abbreviation: MDA, type: defense_agency, headings: [MISSILE DEFENSE AGENCY, MISSLE DEFENSE AGENCY]}
+  - {name: Defense Information Systems Agency, abbreviation: DISA, type: defense_agency, headings: [DEFENSE INFORMATION SYSTEMS AGENCY, DEFENSE INFORMATIONS SYSTEMS AGENCY]}
+  - {name: Defense Health Agency, abbreviation: DHA, type: defense_agency, headings: [DEFENSE HEALTH AGENCY]}
+  - {name: Defense Threat Reduction Agency, abbreviation: DTRA, type: defense_agency, headings: [DEFENSE THREAT REDUCTION AGENCY]}
+  - {name: Defense Commissary Agency, abbreviation: DeCA, type: defense_agency, headings: [DEFENSE COMMISSARY AGENCY]}
+  - {name: Defense Contract Management Agency, abbreviation: DCMA, type: defense_agency, headings: [DEFENSE CONTRACT MANAGEMENT AGENCY]}
+  - {name: Defense Intelligence Agency, abbreviation: DIA, type: defense_agency, headings: [DEFENSE INTELLIGENCE AGENCY]}
+  - {name: National Geospatial-Intelligence Agency, abbreviation: NGA, type: defense_agency, headings: [NATIONAL GEOSPATIAL-INTELLIGENCE AGENCY, NATIONAL GEOSPATIAL INTELLIGENCE AGENCY]}
+  - {name: Defense Security Cooperation Agency, abbreviation: DSCA, type: defense_agency, headings: [DEFENSE SECURITY COOPERATION AGENCY]}
+  - {name: Defense Counterintelligence and Security Agency, abbreviation: DCSA, type: defense_agency, headings: [DEFENSE COUNTERINTELLIGENCE AND SECURITY AGENCY, DEFENSE SECURITY SERVICE, DEFENSE COUNTERINTELLIGENCE SECURITY AGENCY, DEFNSE COUNTERINTELLIGENCE AND SECURITY AGENCY]}
+  - {name: Defense Microelectronics Activity, abbreviation: DMEA, type: field_activity, headings: [DEFENSE MICROELECTRONICS ACTIVITY]}
+  - {name: Defense Media Activity, abbreviation: DMA, type: field_activity, headings: [DEFENSE MEDIA ACTIVITY]}
+  - {name: Defense Human Resources Activity, abbreviation: DHRA, type: field_activity, headings: [DEFENSE HUMAN RESOURCES ACTIVITY]}
+  - {name: Washington Headquarters Services, abbreviation: WHS, type: field_activity, headings: [WASHINGTON HEADQUARTERS SERVICES, WASHINGTON HEADQUARTERS SERVICE, WASHINGTON HEADQUARTERS AGENCY]}
+  - {name: Uniformed Services University of the Health Sciences, abbreviation: USU, type: field_activity, headings: [UNIFORMED SERVICES UNIVERSITY OF THE HEALTH SCIENCES]}
+  - {name: Chemical and Biological Defense Program, abbreviation: CBDP, type: field_activity, headings: [CHEMICAL AND BIOLOGICAL DEFENSE PROGRAM, JOINT PROGRAM EXECUTIVE OFFICE FOR CHEMICAL AND BIOLOGICAL DEFENSE]}
+  - {name: U.S. Special Operations Command, abbreviation: USSOCOM, type: combatant_command, headings: [U.S. SPECIAL OPERATIONS COMMAND, SPECIAL OPERATIONS COMMAND, USSOCOM, U.S. SPECIAL COMMAND]}
+  - {name: U.S. Transportation Command, abbreviation: USTRANSCOM, type: combatant_command, headings: [U.S. TRANSPORTATION COMMAND, TRANSPORTATION COMMAND, USTRANSCOM]}
+  - {name: U.S. Cyber Command, abbreviation: USCYBERCOM, type: combatant_command, headings: [U.S. CYBER COMMAND, CYBER COMMAND]}
+  - {name: Other Defense Agencies, abbreviation: ODA, type: defense_agency, headings: [OTHER DEFENSE AGENCIES, DEFENSE AGENCIES]}
+  - {name: Defense Finance and Accounting Service, abbreviation: DFAS, type: defense_agency, headings: [DEFENSE FINANCE AND ACCOUNTING SERVICE, DEFENSE FINANCE ACCOUNTING SERVICES, DEFENSE FINANCING ACCOUNTING SERVICES]}
+  - {name: Department of Defense Education Activity, abbreviation: DoDEA, type: field_activity, headings: [DEPARTMENT OF DEFENSE EDUCATION ACTIVITY, DEPARTMENT OF WAR EDUCATION ACTIVITY]}
+  - {name: Chief Digital and Artificial Intelligence Office, abbreviation: CDAO, type: field_activity, headings: [CHIEF DIGITAL AND ARTIFICIAL INTELLIGENCE OFFICE, CHIEF DIGITAL AND ARTIFICAL INTELLIGENCE OFFICE]}
+  - {name: Space Development Agency, abbreviation: SDA, type: defense_agency, parent: Space Force, headings: [SPACE DEVELOPMENT AGENCY]}

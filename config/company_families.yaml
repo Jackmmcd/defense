@@ -1,0 +1,255 @@
+# Automatic name-family grouping (backend/normalization/families.py).
+#
+# A company is grouped under another when the other company's full name (without legal suffix) is
+# the leading part of its name: "Palantir USG Inc." under "Palantir", "General Dynamics Land
+# Systems Inc." under "General Dynamics". This is for readability in rolled-up views; every entity
+# keeps its own record and awards, and the grouping is undone by unticking "Group related companies".
+#
+# A leading name only forms a family when it is distinctive. Places, very short tokens, and names
+# that appear inside other company names at least as often as they start one are rejected
+# automatically. The list below catches ordinary words and common surnames that slip through.
+# Add a word or phrase here to stop it grouping; list a prefix under always_group to force it.
+
+generic_words:
+  # ordinary English words used as brand names by unrelated companies
+  - agile
+  - smart
+  - prism
+  - athena
+  - hyperion
+  - intrepid
+  - fulcrum
+  - envision
+  - constellation
+  - millennium
+  - diversified
+  - intuitive
+  - emergent
+  - legacy
+  - oasis
+  - anchor
+  - capstone
+  - merit
+  - artemis
+  - kairos
+  - primus
+  - praxis
+  - method
+  - resilient
+  - evergreen
+  - strata
+  - orbis
+  - eos
+  - waypoint
+  - hercules
+  - thunder
+  - beat
+  - argus
+  - apex
+  - summit
+  - eagle
+  - patriot
+  - pinnacle
+  - vanguard
+  - sentinel
+  - titan
+  - atlas
+  - horizon
+  - frontier
+  - pioneer
+  - quantum
+  - vector
+  - matrix
+  - nexus
+  - zenith
+  - alpha
+  - omega
+  - delta
+  - sigma
+  - gamma
+  - apollo
+  - orion
+  - falcon
+  - hawk
+  - raven
+  - mercury
+  - triton
+  - trident
+  - spectrum
+  - synergy
+  - insight
+  - vision
+  - premier
+  - superior
+  - precision
+  - advanced
+  - applied
+  - integrated
+  - strategic
+  - tactical
+  - innovative
+  - dynamic
+  - universal
+  - continental
+  - allied
+  - united
+  - american
+  - national
+  - federal
+  - global
+  - general
+  - standard
+  - modern
+  - first
+  - new
+  - north
+  - south
+  - east
+  - west
+  - pacific
+  - atlantic
+  - coastal
+  - mountain
+  - valley
+  - river
+  - lake
+  - bay
+  - harbor
+  - island
+  - blue
+  - red
+  - green
+  - black
+  - white
+  - gold
+  - silver
+  - star
+  - sun
+  - sky
+  - ocean
+  - sea
+  - team
+  - king
+  - crown
+  - royal
+  - liberty
+  - freedom
+  - independence
+  - heritage
+  - victory
+  - excel
+  - elite
+  - prime
+  - core
+  - key
+  - total
+  - complete
+  - quality
+  - reliable
+  - secure
+  - safe
+  - rapid
+  - express
+  - direct
+  - central
+  - metro
+  - urban
+  - africa
+  - mil
+  - ian
+  - mac
+  - leader
+  - prism
+  # common surnames shared by unrelated firms
+  - phillips
+  - rand
+  - webb
+  - bauer
+  - burgess
+  - hager
+  - johnson
+  - smith
+  - williams
+  - jones
+  - brown
+  - davis
+  - miller
+  - wilson
+  - moore
+  - taylor
+  - anderson
+  - thomas
+  - jackson
+  - martin
+  - lee
+  - thompson
+  - harris
+  - clark
+  - lewis
+  - robinson
+  - walker
+  - young
+  - allen
+  - wright
+  - scott
+  - hill
+  - adams
+  - baker
+  - nelson
+  - carter
+  - mitchell
+  - roberts
+  - turner
+  - campbell
+  - parker
+  - evans
+  - edwards
+  - collins
+  - stewart
+  - morris
+  - murphy
+  - cook
+  - rogers
+  - morgan
+  - cooper
+  - peterson
+  - reed
+  - bailey
+  - bell
+  - kelly
+  - howard
+  - ward
+  - cox
+  - richardson
+  - wood
+  - watson
+  - brooks
+  - bennett
+  - gray
+  - james
+  - hughes
+  - price
+  - sanders
+  - myers
+  - long
+  - ross
+  - foster
+  - hamilton
+  - crane
+  - king
+
+  # reviewed: unrelated companies share these names
+  - one
+  - two
+  - three
+  - four
+  - five
+  - alliant
+  - vali
+  - eagle eye
+  - veterans construction
+  - united states
+
+# Prefixes that always form a family when a company with exactly that name exists, even if the
+# rules above would reject them. Upper case, as in the match key.
+always_group: []

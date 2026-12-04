@@ -1,0 +1,86 @@
+== A1. Headline figures recomputed directly
+ total_records | published_records | withheld_records | corrections | restated_ceilings | restated_value_excluded | counted_total_usd | raw_announced_total_all_currencies 
+---------------+-------------------+------------------+-------------+-------------------+-------------------------+-------------------+------------------------------------
+         36094 |             35959 |              135 |         608 |               669 |         300927716854.00 |  4896212653646.44 |                   5195522025469.81
+
+== A2. Contractor counts under different definitions
+ raw_published_names | company_entities_all | entities_with_counted_awards | corporate_groups_with_counted_awards | entities_without_any_award 
+---------------------+----------------------+------------------------------+--------------------------------------+----------------------------
+               17678 |                14860 |                        13843 |                                13575 |                        509
+
+== A3. Value by value_type (what the total is made of)
+     value_type      |   n   |   counted_usd    | restated 
+---------------------+-------+------------------+----------
+ single_award        | 16006 | 2135489585968.89 |        0
+ collective_ceiling  |  2154 | 1104308823449.00 |      294
+ modification_amount |  7607 |  720183303166.02 |        0
+ maximum             |  4136 |  578371411070.91 |      358
+ option_amount       |  2628 |  152393042400.07 |        0
+ order_amount        |  1933 |   76485693142.55 |        0
+ sum_of_allocations  |   133 |   58563515534.00 |        0
+ estimated           |   264 |   39008586233.00 |        2
+ total_with_options  |   167 |   18593390287.00 |        0
+ per_contractor_each |    54 |   12815302395.00 |       10
+                     |   296 |                  |        0
+
+== B1. Duplicate source articles (same external id / same canonical URL / same body)
+          kind          | count 
+------------------------+-------
+ external_id            |     0
+ canonical_url          |     0
+ body_hash              |     0
+ same_announcement_date |     0
+
+== B2. Same contract number + same amount announced in different articles
+ groups | extra_records 
+--------+---------------
+    456 |           528
+
+== B3. Missing / invalid fields on published, non-correction records
+ short_or_missing_source_text | missing_source_url | no_contractor | no_date | date_out_of_range | non_positive_value | over_100bn | no_agency 
+------------------------------+--------------------+---------------+---------+-------------------+--------------------+------------+-----------
+                            5 |                  0 |            24 |       0 |                 0 |                  0 |          0 |        23
+
+== B4. Broken references (should all be 0)
+ orphan_actions | orphan_company_links | dangling_restatements | self_restatements 
+----------------+----------------------+-----------------------+-------------------
+              0 |                    0 |                     0 |                 0
+
+== B5. Corrections contributing to totals (should be 0)
+ corrections_with_counted_value | sum 
+--------------------------------+-----
+                              0 |    
+
+== B6. Published records that still have an open ERROR review item (should be 0)
+ count 
+-------
+     0
+
+== B7. Withheld records by error type
+        reason_code         | count 
+----------------------------+-------
+ company_not_traceable      |   128
+ collective_value_inflation |     8
+
+== C1. Financial semantics: scale-word conflicts, cumulative-as-announced, obligated > announced
+ scale_conflicts | announced_equals_cumulative | obligated_exceeds_announced | mentions_decrease 
+-----------------+-----------------------------+-----------------------------+-------------------
+               1 |                         214 |                         174 |                20
+
+== C2. Option exercises / modifications whose value equals an earlier announcement of the same contract
+ repeats 
+---------
+     325
+
+== D1. Action type exclusivity and keyword consistency
+   action_type   |   n   | new_award_mentioning_modification | option_without_option_word | mod_without_mod_word 
+-----------------+-------+-----------------------------------+----------------------------+----------------------
+ new_award       | 20365 |                                 1 |                          0 |                    0
+ modification    |  9384 |                                 0 |                          0 |                    0
+ option_exercise |  3409 |                                 0 |                          0 |                    0
+ task_order      |  1064 |                                 0 |                          0 |                    0
+ delivery_order  |   924 |                                 0 |                          0 |                    0
+ correction      |   608 |                                 0 |                          0 |                    0
+ awardee_added   |   317 |                                 0 |                          0 |                    0
+ other           |    23 |                                 0 |                          0 |                    0
+

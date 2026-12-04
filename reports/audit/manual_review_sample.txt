@@ -1,0 +1,312 @@
+
+######## RANDOM (field accuracy): 25
+
+[91860] 2023-09-29 art=3543791 heading=NAVY | new_award | single_award $29263267.00 | type=firm-fixed-price
+  companies: MSI-Defence Systems US LLC
+  ids: N00164-23-D-JQ13
+  desc: the procurement of the MK 48 Mod 2 Electro-Optical Sight (EOS), EOS spare parts and transportation cases, and evaluation and repair of EOS s
+  SOURCE: MSI-Defence Systems US LLC,* Rock Hill, South Carolina, is awarded a $29,263,267 firm-fixed-price, indefinite-delivery/indefinite-quantity contract for the procurement of the MK 48 Mod 2 Electro-Optical Sight (EOS), EOS spare parts and transportation cases, and evaluation and repair of EOS subassemblies in support of the MK 38 Mod 4 Machine Gun System for the Navy, Coast Guard, and Military Sealift Command. Work will be performed in Norwich, United Kingdom (56%); and Rock Hill, South Carolina (44%), and is expected to be completed by September 2026. Fiscal 2023 weapons procurement (Navy) funds in the amount of $7,601,246 (57%); and fiscal 202
+
+[91010] 2024-02-01 art=3663674 heading=NAVY | new_award | single_award $52318986.00 | type=firm-fixed-price; cost-reimbursable
+  companies: Group W Inc.
+  ids: 
+  desc: research and innovative technical analysis (RITA 3.0) capabilities to support the Operations Analysis Directorate, Headquarters Marine Corps
+  SOURCE: Group W Inc., Vienna, Virginia, is awarded a $52,318,986 hybrid indefinite quantity contract consisting of firm-fixed-price and cost reimbursement (travel only) contract line items. The contract consist of a five-year ordering period. This contract provides for research and innovative technical analysis (RITA 3.0) capabilities to support the Operations Analysis Directorate, Headquarters Marine Corps, Combat Development and Integration mission, and the Marine Corps Study System (MCSS). The studies and analyses obtained from this contract support the MCSS program. Support includes, but is not limited to, conducting studies that relate to the na
+
+[110622] 2018-09-28 art=1648706 heading=ARMY | new_award | single_award $16286704.00 | type=cost-plus-fixed-fee
+  companies: Daylight Defense
+  ids: W909MY-18-C-0047
+  desc: 
+  SOURCE: Daylight Defense, San Diego, California, was awarded a $16,286,704 cost-plus-fixed-fee contract to design, develop, build, integrate, and conduct testing and evaluation of optical transceiver demonstration systems. One bid was solicited with one received. Work will be performed in San Diego, California, with an estimated completion date of Sept. 27, 2022. Fiscal 2018 research, development, test and evaluation funds in the amount of $6,591,497 were obligated at the time of the award. U.S. Army Contracting Command, Aberdeen Proving Ground, Maryland, is the contracting activity (W909MY-18-C-0047).
+
+[85127] 2026-08-31 art=4586879 heading=NAVY | modification | modification_amount $43874231.00 | type=cost-no-fee
+  companies: General Dynamics Information Technology Inc.
+  ids: N63394-23-C-0009
+  desc: in-service engineering support of the MK 41 Vertical Launching System, including production of Module Electronic Box, Hazard Electronic Box,
+  SOURCE: General Dynamics Information Technology Inc., Falls Church, Virginia, was awarded a $43,874,231 cost-only modification to previously awarded contract (N6339423C0009) for in-service engineering support of the MK 41 Vertical Launching System, including production of Module Electronic Box, Hazard Electronic Box, and Launch Control Panel Assemblies. Work will be performed in Falls Church, Virginia, and is expected to be completed by Aug. 2028. Fiscal 2026 presidential drawdown authority funds in the amount of $43,874,231 will be obligated at time of award and will not expire at the end of the current fiscal year. Naval Surface Warfare Center, Por
+
+[104126] 2020-06-17 art=2223800 heading=NAVY | new_award | single_award $17175335.00 | type=cost-plus-fixed-fee
+  companies: Epsilon Systems Solutions Inc.
+  ids: N55236-20-C-0003
+  desc: Southwest Regional Maintenance Center (SWRMC) support services
+  SOURCE: Epsilon Systems Solutions Inc.,* San Diego, California, is awarded a $17,175,335 cost-plus-fixed-fee contract for Southwest Regional Maintenance Center (SWRMC) support services. Work will be performed in San Diego, California. The SWRMC production department Code 900 is responsible for providing intermediate-level (I-Level) maintenance and repair support and selective maintenance training to over 100 surface ships, submarines, shore activities and other commands of the U.S. Pacific Fleet. SWRMC Production Department is broken into four product families, and each contains multiple product lines and shops. The SWRMC production department produc
+
+[85954] 2025-08-08 art=4270261 heading=NAVY | modification | modification_amount $62490208.00 | type=None
+  companies: CACI, Inc. - Federal
+  ids: M67854-19-D-7614
+  desc: 
+  SOURCE: CACI, Inc. - Federal, Chantilly, Virginia, is being awarded a $62,490,208 modification (P00020) to a previously awarded indefinite delivery/indefinite-quantity contract (M67854-19-D-7614). This modification will increase the contract ceiling amount by $62,490,208 from $249,960,831 to $312,451,039. This increase will allow continued Post Deployment System support services including service management, service operations; production and pre-production system sustainment; solution development environment; enterprise training and training devices; product lifecycle support; and service transition for change requests, engineering change proposals,
+
+[97338] 2022-04-14 art=3000253 heading=NAVY | modification | modification_amount $40353378.00 | type=firm-fixed-price
+  companies: Sikorsky
+  ids: N00019-21-F-0709,N00019-19-G-0029
+  desc: the scope of the order to procure an additional 1,223 spare parts and provides support for the repair and maintenance of the CH-53K low rate
+  SOURCE: Sikorsky, a Lockheed Martin Co., Stratford, Connecticut, is awarded a $40,353,378 modification (P00003) to a firm-fixed-price order (N0001921F0709) against a previously issued basic ordering agreement (N0001919G0029). This modification increases the scope of the order to procure an additional 1,223 spare parts and provides support for the repair and maintenance of the CH-53K low rate initial production configuration aircraft. Work will be performed in Los Angeles, California (76.15%); Stratford, Connecticut (23.74%); various locations within the continental U.S. (.10%); and various locations outside the continental U.S. (.01%), and is expecte
+
+[87261] 2025-03-13 art=4119509 heading=NAVY | modification | modification_amount $22165959.00 | type=firm-fixed-price
+  companies: B.L. Harbert International LLC
+  ids: N69450-23-C-0044
+  desc: the weapons generation facility located at Barksdale Air Force Base, Louisiana
+  SOURCE: B.L. Harbert International LLC, Birmingham, Alabama, is awarded $22,165,959 for a firm-fixed-price modification to previously awarded contract (N6945023C0044) for the weapons generation facility located at Barksdale Air Force Base, Louisiana. The modification provides for renovations to the integrated maintenance facility. This award brings the total cumulative face value of the contract to $264,205,819. Work will be performed in Bossier Parrish, Louisiana, and is expected to be completed by October 2026. Fiscal 2024 military construction (Air Force) contract funds in the amount of $22,165,959 are obligated on this award and will expire at th
+
+[117813] 2016-09-29 art=959765 heading=ARMY | new_award | single_award $92100000.00 | type=fixed-price-incentive-fee
+  companies: General Dynamics Land Systems
+  ids: W56HZV-16-C-0225
+  desc: 
+  SOURCE: General Dynamics Land Systems, Sterling Heights, Michigan, was awarded a $92,100,000 fixed-price incentive contract to acquire 45 sets of Abrams M1A2 system enhanced package version 3. Bids were solicited on the Internet with one received. Work will be performed in multiple locations, with an estimated completion date of Aug. 30, 2018. Fiscal 2016 other procurement Army funds in the amount of $92,100,000 were obligated at the time of the award. Army Contracting Command, Warren, Michigan, is the contracting activity (W56HZV-16-C-0225).
+
+[108427] 2019-05-10 art=1844479 heading=ARMY | modification | modification_amount $8339000.00 | type=None
+  companies: Science Applications International Corp.
+  ids: W31P4Q-18-A-0011
+  desc: systems engineering support
+  SOURCE: Science Applications International Corp., Reston, Virginia, was awarded an $8,339,000 modification (0001 34) to contract W31P4Q-18-A-0011 for systems engineering support. Work will be performed in Reston, Virginia, with an estimated completion date of May 3, 2020. Fiscal 2019 research, development, test and evaluation funds in the amount of $8,339,000 were obligated at the time of the award. U.S. Army Contracting Command, Redstone Arsenal, Alabama, is the contracting activity.
+
+[115496] 2017-07-19 art=1252558 heading=AIR FORCE | new_award | maximum $24990990.00 | type=None
+  companies: CYE Enterprises Inc.
+  ids: FA2823-17-D-4002
+  desc: the repair and/or replacement of roofs
+  SOURCE: CYE Enterprises Inc., Jacksonville, Florida, has been awarded a not-to-exceed $24,990,990 indefinite-delivery/indefinite-quantity contract for the repair and/or replacement of roofs. This contract provides for the furnishing of all plant, labor, materials and equipment, and all other items or services necessary to perform all operations in connection with the repair and replacement of roofs on an as-needed basis at various facilities. Work will be performed at Eglin Air Force Base, Florida, and is expected to be complete by July 31, 2022. This award is the result of a competitive acquisition that was set aside for small business concerns, and
+
+[99903] 2021-07-27 art=2709307 heading=ARMY | new_award | single_award $17690000.00 | type=firm-fixed-price
+  companies: Inland Dredging Co. LLC
+  ids: W912HY-21-C-0013
+  desc: channel pipeline dredging
+  SOURCE: Inland Dredging Co. LLC, Dyersburg, Tennessee, was awarded a $17,690,000 firm-fixed-price contract for channel pipeline dredging. Bids were solicited via the internet with two received. Work will be performed in Houston, Texas, with an estimated completion date of July 29, 2022. Fiscal 2021 civil operation and maintenance funds in the amount of $17,690,000 were obligated at the time of the award. U.S. Army Corps of Engineers, Galveston, Texas, is the contracting activity (W912HY-21-C-0013).
+
+[84934] 2026-07-16 art=4547947 heading=NAVY | modification | modification_amount $25000000.00 | type=None
+  companies: Serco Inc.
+  ids: N00174-22-D-0006
+  desc: 
+  SOURCE: Serco Inc., Herndon, Virginia, is awarded a $25,000,000 modification to a previously awarded, indefinite-delivery/indefinite-quantity contract (N0017422D0006) to increase the ceiling for support to field additional Close-In Weapon Systems and Counter Unmanned Aerial Systems. Work will be performed in Norfolk, Virginia (41%); San Diego, California (30%); Everett, Washington (6%); Mayport, Florida (6%); Pearl Harbor, Hawaii (5%); and various overseas ports (12%), and is expected to be completed by January 2027. No funding will be obligated at time of award. The Navy Surface Warfare Center Indian Head Division, Indian Head, Maryland, is the cont
+
+[107280] 2019-08-29 art=1948303 heading=ARMY | new_award | single_award $10268652.00 | type=firm-fixed-price
+  companies: Kokosing Construction Co./O'Brien & Gere JV
+  ids: W912P6-16-D-0004
+  desc: construction management services that include extensive water treatment management services and dredging material disposal
+  SOURCE: Kokosing Construction Co./O'Brien & Gere JV, Fredericktown, Ohio, was awarded a $10,268,652 firm-fixed price contract for construction management services that include extensive water treatment management services and dredging material disposal. Bids were solicited via the internet with one received. Work locations and funding will be determined with each order, with an estimated completion date of Sept. 30, 2020. U.S. Army Corps of Engineers, Chicago, Illinois, is the contracting activity (W912P6-16-D-0004).
+
+[102736] 2020-09-28 art=2364180 heading=NAVY | option_exercise | option_amount $61564606.00 | type=cost-plus-fixed-fee; cost-plus-incentive-fee
+  companies: Raytheon Co.
+  ids: N00024-19-C-5200
+  desc: options for design agent and engineering services to support the Cooperative Engagement Capability (CEC) program
+  SOURCE: Raytheon Co., Largo, Florida, was awarded a $61,564,606 cost-plus-fixed-fee, cost-plus-incentive-fee, and cost modification to previously awarded contract N00024-19-C-5200 to exercise options for design agent and engineering services to support the Cooperative Engagement Capability (CEC) program. This option exercise is for design agent and engineering services to perform advanced studies and integration efforts as well as software sustainment and support. The CEC program provides a sensor network with integrated fire control capability that significantly improves strike force air and missile defense capabilities by coordinating measurement d
+
+[114465] 2017-09-28 art=1328736 heading=NAVY | modification | modification_amount $37741117.00 | type=firm-fixed-price
+  companies: Raytheon Co.
+  ids: N00024-15-C-5406
+  desc: spares and hardware in support of the Phalanx Close-In Weapon System program
+  SOURCE: Raytheon Co., Tucson, Arizona, is being awarded a $37,741,117 firm-fixed-price modification to a previously awarded contract (N00024-15-C-5406) for spares and hardware in support of the Phalanx Close-In Weapon System program. This modification for spares and hardware kits is intended to maintain and upgrade the Phalanx/SeaRAM weapons system to the latest approved configuration. Work will be performed in Louisville, Kentucky (35 percent); Williston, Vermont (14 percent); York, Pennsylvania (9 percent); Andover, Massachusetts (8 percent); Pittsburgh, Pennsylvania (4 percent); Dallas, Texas (2 percent); Camarillo, California (2 percent); Corona,
+
+[87426] 2025-02-21 art=4073782 heading=AIR FORCE | modification | collective_ceiling $100000001.00 | type=None
+  companies: Webworld Technologies Inc. | Inflow logistics LLC | 1 Mission Partners | Innovative Approach LLC | Karthik Consulting LLC
+  ids: FA7014-23-D-0004,FA7014-23-D-0005,FA7014-23-D-0006,FA7014-23-D-0007,FA7014-23-D-0008
+  desc: 
+  SOURCE: Webworld Technologies Inc., Fairfax, Virginia (P00002/FA7014-23-D-0004); Inflow logistics LLC, San Antonio, Texas (P00001/FA7014-23-D-0005); 1 Mission Partners, Haymarket, Virginia (P00001/FA7014-23-D-0006); Innovative Approach LLC, Alexandria, Virginia (P00002/FA7014-23-D-0007); and Karthik Consulting LLC, Falls Church, Virginia (P00001/FA7014-23-D-0008), have been awarded a $100,000,001 modification to the previously awarded multiple award, indefinite-delivery/indefinite-quantity contract to increase the ceiling, update the ordering guide, and revise the performance work statement. These modifications bring the total cumulative face value o
+
+[104805] 2020-04-09 art=2144675 heading=ARMY | new_award | collective_ceiling $15000000.00 | type=firm-fixed-price
+  companies: Garver LLC | Sol-Merrick JV LLC | Aecom
+  ids: W912EQ-20-D-0002,W912EQ-20-D-0003,W912EQ-20-D-0004
+  desc: preparation of construction documents, concept level designs and engineering feasibility studies, cost estimating, engineering, inspection a
+  SOURCE: Garver LLC, North Little Rock, Arkansas (W912EQ-20-D-0002); Sol-Merrick JV LLC,* Jackson, Mississippi (W912EQ-20-D-0003); and Aecom, Los Angeles, California (W912EQ-20-D-0004), will compete for each order of the $15,000,000 firm-fixed-price contract for preparation of construction documents, concept level designs and engineering feasibility studies, cost estimating, engineering, inspection and other services for works completed by the Army Corps of Engineers. Bids were solicited via the internet with six received. Work locations and funding will be determined with each order, with an estimated completion date of April 10, 2025. U.S. Army Corp
+
+[99873] 2021-07-29 art=2713104 heading=ARMY | modification | modification_amount $98116251.00 | type=None
+  companies: Lockheed Martin Corp.
+  ids: W31P4Q-19-C-0092
+  desc: missiles for the Army Tactical Missile Systems Guided Missile and Launching Assembly Service Life Extension Program
+  SOURCE: Lockheed Martin Corp., Grand Prairie, Texas, was awarded a $98,116,251 modification (P00018) to contract W31P4Q-19-C-0092 for missiles for the Army Tactical Missile Systems Guided Missile and Launching Assembly Service Life Extension Program. Work will be performed in St. Louis, Missouri; Lufkin, Texas; Willison, Vermont; Boulder, Colorado; Camden, Arizona; Grand Prairie, Texas; Clearwater, Florida; and Windsor Locks, Connecticut, with an estimated completion date of Sept. 30, 2024. Fiscal 2010 Foreign Military Sales (Taiwan) funds; and fiscal 2019, 2020 and 2021 missile procurement, Army funds in the amount of $98,116,251 were obligated at t
+
+[91944] 2023-09-29 art=3543791 heading=DEFENSE ADVANCED RESEARCH PROJECTS AGENCY | modification | modification_amount $11786749.00 | type=cost-plus-fixed-fee
+  companies: Raytheon Co.
+  ids: HR0011-23-C-0022
+  desc: a Defense Advanced Research Projects Agency project
+  SOURCE: Raytheon Co., El Segundo, California, was awarded an $11,786,749 cost-plus-fixed-fee modification (P00003) to previously awarded contract HR0011-23-C-0022 for a Defense Advanced Research Projects Agency project. Work will be performed in El Segundo, California, with an expected completion date of June 2025. Fiscal 2023 research, development, test and evaluation funds in the amount of $3,620,980 are being obligated at time of award. This contract was a competitive acquisition under Broad Agency Announcement HR001122S0025 and 18 offers were received. The Defense Advanced Research Projects Agency, Arlington, Virginia, is the contracting activity
+
+[94772] 2022-12-23 art=3254558 heading=DEFENSE LOGISTICS AGENCY | delivery_order | maximum $18384724.00 | type=firm-fixed-price
+  companies: General Electric Co.
+  ids: SPRTA1-23-F-0034,SPE4A1-22-G-0010
+  desc: J85 aircraft engine compressor rotors
+  SOURCE: General Electric Co., Lynn, Massachusetts, has been awarded a maximum $18,384,724 firm-fixed-price delivery order (SPRTA1-23-F-0034) against a five-year basic ordering agreement (SPE4A1-22-G-0010) for J85 aircraft engine compressor rotors. This was a sole-source acquisition using justification 10 U.S. Code 2304 (c)(1), as stated in Federal Acquisition Regulation 6.302-1(a)(2). The delivery order completion date is July 1, 2024. Using military service is Air Force. Type of appropriation is fiscal 2023 defense working capital funds. The contracting activity is the Defense Logistics Agency Aviation, Tinker Air Force Base, Oklahoma City, Oklahoma
+
+[109433] 2019-02-04 art=1747970 heading=DEFENSE COMMISSARY AGENCY | new_award | single_award $153648855.00 | type=None
+  companies: Coast Produce Co.
+  ids: HDEC02-19-D-0002
+  desc: fresh fruits and vegetable products for commissaries located in the west areas of the continental U.S. The award amount is estimated at $153
+  SOURCE: Coast Produce Co., Los Angeles, California, is being awarded an indefinite-delivery, requirements type contract to provide fresh fruits and vegetable products for commissaries located in the west areas of the continental U.S. The award amount is estimated at $153,648,855 for the base year. Actual obligations using resale stock activity group, defense capital funds, will occur upon issuance of delivery orders during the period of performance. Contract funds will not expire at the end of the current fiscal year. The contract is for a 24-month base period beginning Feb. 25, 2019, through Feb. 21, 2021. The contract includes three one-year option
+
+[86671] 2025-05-21 art=4194643 heading=ARMY | new_award | maximum $423347466.00 | type=cost-no-fee
+  companies: BAE Systems Land and Armaments L.P.
+  ids: W912CH-25-F-0270
+  desc: 
+  SOURCE: BAE Systems Land and Armaments L.P., York, Pennsylvania, was awarded an undefinitized, cost-no-fee contract action not-to-exceed $423,347,466 for Self-Propelled Howitzer Systems production. Bids were solicited via the internet with one received. Work will be performed in York, Pennsylvania; Sterling Heights, Michigan; Aiken, South Carolina; Elgin, Oklahoma; and Anniston, Alabama, with an estimated completion date of July 31, 2028. Fiscal 2024 and 2025 weapons and tracked combat vehicle procurement, Army funds in the amount of $214,484,323 were obligated at the time of the award. Army Contracting Command, Detroit Arsenal, Michigan, is the cont
+
+[106662] 2019-09-27 art=1973911 heading=NAVY | new_award | single_award $30000000.00 | type=firm-fixed-price
+  companies: Bamforth Enginers & Surveyors
+  ids: N40085-19-D-9164
+  desc: 
+  SOURCE: Bamforth Enginers & Surveyors,* Norfolk, Virginia, is awarded a firm-fixed-price, indefinite-delivery/indefinite-quantity architect-engineering contract with a maximum amount of $30,000,000 for civil and geotechnical architect-engineering (A-E) services for projects primarily in the Hampton Roads area of Virginia, North Carolina, South Carolina and Georgia. The work to be performed provides A-E design and engineering services for various civil, structural, and geotechnical related projects and other projects under the cognizance of Naval Facilities Engineering Command, Mid-Atlantic. Projects will primarily be for civil and/or geotechnical des
+
+[115568] 2017-07-10 art=1242328 heading=NAVY | modification | maximum $7906242.00 | type=fixed-price-incentive-fee
+  companies: United Technologies Corp., Pratt & Whitney Military Engines
+  ids: N00019-15-C-0004
+  desc: the procurement of one F-35 Lightning II low-rate initial production II short take-off vertical landing full scale engine mockup training de
+  SOURCE: United Technologies Corp., Pratt & Whitney Military Engines, East Hartford, Connecticut, is being awarded not-to-exceed $7,906,242 for modification P00014 to a previously awarded cost-plus-incentive, fixed-price-incentive-fee contract (N00019-15-C-0004). This modification provides for the procurement of one F-35 Lightning II low-rate initial production II short take-off vertical landing full scale engine mockup training device to support sustainment activities for the United Kingdom's initial operational capability. Work will be performed in East Hartford, Connecticut (95 percent); and Indianapolis, Indiana (5 percent), and is expected to be 
+
+######## MERGE CANDIDATES (>1 anchor): 11
+
+[116690] 2017-02-28 art=1098008 heading=NAVY | new_award | single_award $41695540.00 | type=cost-plus-fixed-fee; fixed-price-incentive-fee
+  companies: HP Enterprise Services LLC
+  ids: N00189-17-D-Z016,N00019-14-C-0067
+  desc: Chief of Naval Operations Navy Selection and Classification office to provide technical support and engineering services for enlisted force 
+  SOURCE: HP Enterprise Services LLC, Herndon, Virginia, is being awarded a $41,695,540 indefinite-delivery/indefinite-quantity, cost-plus-fixed-fee contract for Chief of Naval Operations Navy Selection and Classification office to provide technical support and engineering services for enlisted force management systems and selection and classification standards and policies. The contract will include a five-year ordering period. Work will be performed in Plano, Texas (70 percent); Arlington, Virginia (20 percent); and Millington, Tennessee (10 percent), and the ordering period of the contract is expected to be completed by February 2022. Fiscal 2017 op
+
+[109314] 2019-02-21 art=1763812 heading=DEFENSE HEALTH AGENCY | new_award | single_award $7157444.00 | type=firm-fixed-price
+  companies: LOUi Consulting Group Inc.
+  ids: HT0015-19-F-0034
+  desc: 
+  SOURCE: LOUi Consulting Group Inc., Warner Robins, Georgia, was awarded a firm-fixed-price General Service Administration (GSA) task-order (HT0015-19-F-0034) off of GSA Federal Supply Schedule (GS-35F-437CA) on Feb. 8, 2019, for $7,157,444. The task-order provides Essentris support, a mission-critical comprehensive clinical documentation system that is deployed to a total of 36 Air Force, Navy and Army medical treatment facilities. As a fully deployed application, Essentris is in a sustainment mode and requires system support services such as system administrators and database analysts. Essentris is designed to maintain a complete record of patient e
+
+[85533] 2026-04-17 art=4459883 heading=AIR FORCE | new_award | single_award $984306494.00 | type=firm-fixed-price
+  companies: EMC Corp.
+  ids: FA9302-26-D-0002,FA8526-21-D-0001
+  desc: instrumentation, configuration, management, support, and development III
+  SOURCE: EMC Corp., Hopkinton, Massachusetts, has been awarded a $984,306,494 ceiling, firm-fixed-price, indefinite-delivery/indefinite-quantity contract for instrumentation, configuration, management, support, and development III. This contract provides continued modernization, sustainment, and maturation of test and assessment data technologies. Work will be performed at Irvine, California and is expected to be completed by April 16, 2036. This contract was a sole source acquisition. Fiscal 2026 operation and maintenance; and research development, test, and evaluation in the amount of $121,003 are being obligated at time of award. The Air Force Test
+
+[111951] 2018-07-02 art=1565812 heading=AIR FORCE | new_award | maximum $76500000.00 | type=cost-plus-fixed-fee
+  companies: Veterans Construction Coalition
+  ids: FA8601-18-D-0012,FA8650-18-C-1020
+  desc: design-build and design-bid-build construction projects
+  SOURCE: Veterans Construction Coalition, Norfolk, Virginia, has been awarded a not-to-exceed $76,500,000 indefinite-delivery/indefinite-quantity contract for design-build and design-bid-build construction projects. The contractor will provide broad range of maintenance, repair, alteration and new construction work on various real property facilities. Work will be performed at Wright-Patterson Air Force Base, Ohio, and is expected to be completed by Dec. 12, 2021. This award is the result of a competitive acquisition. Fiscal 2018 operations and maintenance funds in the amount of $50,000 are being obligated at the time of award. Air Force Life Cycle Ma
+
+[114334] 2017-09-29 art=1330165 heading=NAVY | new_award | single_award $27000000.00 | type=firm-fixed-price
+  companies: Contrack Watts Inc.
+  ids: N44255-17-C-8000,M67854-17-F-4102
+  desc: repairs within Dry Dock 2 at Naval Base Kitsap Bremerton
+  SOURCE: Contrack Watts Inc., McLean , Virginia, is being awarded a $27,000,000 firm-fixed-price contract for repairs within Dry Dock 2 at Naval Base Kitsap Bremerton. The work provides for repairs to the Dry Dock 2 perimeter portal crane rail structural support system, electrical manholes and duct banks. This project requires demolition of deteriorated portal crane rail components. The project also repairs the electrical distribution and steam condensate systems servicing Dry Dock 2. Work will be performed in Bremerton, Washington, and is expected to be completed by October 2019. Fiscal 2017 working capital funds (Navy); and fiscal 2017 operations an
+
+[115129] 2017-08-23 art=1287610 heading=AIR FORCE | new_award | single_award $900000000.00 | type=cost-plus-fixed-fee
+  companies: Raytheon Co.
+  ids: 
+  desc: the Long Range Standoff weapon's technology maturation and risk reduction acquisition phase
+  SOURCE: Raytheon Co., Tucson, Arizona, has been awarded an approximately $900,000,000 cost-plus-fixed-fee contract for the Long Range Standoff weapon's technology maturation and risk reduction acquisition phase. The contract supports replacement of the AGM-86B air-launched cruise missile. Work will be performed in Tucson, Arizona and is expected to be completed by 2022. Air Force Nuclear Weapons Center, Eglin Air Force Base, Florida, is the contracting activity. Air Force Nuclear Weapons Center, Air Delivered Capabilities Directorate, Eglin Air Force Base, Florida, is the contracting activity.
+
+[106526] 2019-09-30 art=1975222 heading=NAVY | task_order | order_amount $11226000.00 | type=firm-fixed-price
+  companies: Veterans Northwest Construction LLC
+  ids: N44255-19-F-4418,N44255-17-D-4015
+  desc: the Building 983 controlled industrial facility (CIF) design-bid-build ventilation repair project, Naval Base Kitsap, Puget Sound Naval Ship
+  SOURCE: Veterans Northwest Construction LLC,* Seattle, Washington, is awarded a firm-fixed-price task order (N4425519F4418) from the basic contract (N44255-17-D-4015) at $11,226,000 under a multiple award construction contract for the Building 983 controlled industrial facility (CIF) design-bid-build ventilation repair project, Naval Base Kitsap, Puget Sound Naval Shipyard and intermediate maintenance facility (PSNS and IMF), Bremerton, Washington. This project will repair the antiquated structural, mechanical and electrical systems of Building 983, CIF at PSNS and IMF, Bremerton Washington. Architectural work includes demolition, replacement and rep
+
+[119817] 2016-03-30 art=708805 heading=NAVY | task_order | order_amount $186086484.00 | type=firm-fixed-price
+  companies: Johnson Controls Government Systems LLC
+  ids: N39430-16-F-1825,N00024-12-C-2401
+  desc: energy improvements at Naval Station Norfolk
+  SOURCE: Johnson Controls Government Systems LLC, Milwaukee, Wisconsin, is being awarded $186,086,484 for firm-fixed-price task order N39430-16-F-1825 under a multiple award contract (DE-AM36-90GO29036) for energy improvements at Naval Station Norfolk. The work to be performed provides for the design and installation of cogeneration systems. The contractor will also provide performance period services consisting of measurement and verification; operation and maintenance; and repair and replacement services. Work will be performed in Norfolk, Virginia, and is expected to be completed by September 2039. No funds will be obligated with this award. The En
+
+[93491] 2023-05-30 art=3410580 heading=ARMY | new_award | single_award $128293763.00 | type=firm-fixed-price
+  companies: PRIDE Industries
+  ids: W911RX-23-D-0001,W912BV-23-D-0016
+  desc: repair and maintenance support to real property assets of the Joint Training Readiness Center and Fort Polk, Louisiana
+  SOURCE: PRIDE Industries, Roseville, California, was awarded a $128,293,763 firm-fixed-price contract for repair and maintenance support to real property assets of the Joint Training Readiness Center and Fort Polk, Louisiana. Bids were solicited via the internet with one received. Work locations and funding will be determined with each order, with an estimated completion date of May 31, 2028. U.S. Army 418th Contracting Support Brigade, Fort Cavazos, Texas, is the contracting activity (W911RX-23-D-0001). The Solution Foundry LLC,* Woodstock, Georgia, was awarded a $73,000,000 firm-fixed-price contract to support environmental management and training 
+
+[102416] 2020-10-16 art=2385079 heading=ARMY | modification | modification_amount $44817631.00 | type=None
+  companies: Navistar Defense
+  ids: W56HZV-15-D-0037
+  desc: technical support services for Mine Resistant Ambush Protected MaxxPro family of vehicles
+  SOURCE: Navistar Defense, Melrose Park, Illinois, was awarded a $44,817,631 modification (P00013) to contract W56HZV-15-D-0037 for technical support services for Mine Resistant Ambush Protected MaxxPro family of vehicles. Work locations and funding will be determined with each order, with an estimated completion date of March 31, 2023. Army Contracting Command, Detroit Arsenal, Michigan, is the contracting activity is the contracting activity.
+
+[102608] 2020-09-30 art=2367105 heading=AIR FORCE | new_award | single_award $14738803.00 | type=firm-fixed-price; cost-plus-fixed-fee; cost-reimbursable
+  companies: Boeing Digital Solution Inc.
+  ids: FA8101-20-D-0001
+  desc: the Air Force Safety of Navigation Solution
+  SOURCE: Boeing Digital Solution Inc., Englewood, Colorado, has been awarded a $14,738,803 firm-fixed-price commercial contract action for the Air Force Safety of Navigation Solution. This contract provides access to an electronic library of aeronautical data to authorized users within the government library and will include terminal aeronautical charts, diagrams and textual information. Work will be performed in Englewood, Colorado, and is expected to be completed Sept. 30, 2025. This award is the result of sole-source acquisition. Fiscal 2020 operations and maintenance funds in the full amount will be obligated at the time of award. Total cumulative
+
+######## NO ANCHOR, NOT CORRECTION: 15
+
+[93519] 2023-05-26 art=3409027 heading=DEFENSE LOGISTICS AGENCY | awardee_added | single_award $7790291.00 | type=None
+  companies: Avfuel Corp.
+  ids: SPE607-23-D-0096
+  desc: fuel support at Valley International Airport, Texas, issued against solicitation SPE607-23-R-0202 and awarded March 6, 2023
+  SOURCE: UPDATE: Avfuel Corp., Ann Arbor, Michigan (SPE607-23-D-0096, $7,790,291), has been added as an awardee to the multiple award contract for fuel support at Valley International Airport, Texas, issued against solicitation SPE607-23-R-0202 and awarded March 6, 2023.
+
+[108528] 2019-04-30 art=1830734 heading=NAVY | new_award | collective_ceiling $39521000.00 | type=None
+  companies: Walashek Industrial and Marine Inc. | Epsilon Systems Solutions
+  ids: N55236-19-D-0005,N55236-19-D-0006
+  desc: 
+  SOURCE: Walashek Industrial and Marine Inc., San Diego, California (N55236-19-D-0005); and Epsilon Systems Solutions, San Diego, California (N55236-19-D-0006), are each awarded a combined aggregate $39,521,000 multiple award indefinite-delivery/indefinite-quantity contract with firm-fixed-pricing arrangements for landing craft air cushion (LCAC) repairs, maintenance, modernization, and retirement services. The work will encompass LCAC Fleet Modernization Program, LCAC Post Service Life Extension Program Extension, LCAC retirements, and LCAC planned/emergent repairs. These two companies will have an opportunity to compete for individual delivery order
+
+[94075] 2023-03-28 art=3343856 heading=DEFENSE LOGISTICS AGENCY | awardee_added | single_award $7684916.00 | type=None
+  companies: Epic Aviation
+  ids: SPE607-23-D-0022
+  desc: fuel support at Victoria Regional Airport, Texas, issued against solicitation SPE607-23-R-0202 and awarded March 6, 2023
+  SOURCE: UPDATE: Epic Aviation, Salem, Oregon (SPE607-23-D-0022, $7,684,916), has been added as an awardee to the multiple award contract for fuel support at Victoria Regional Airport, Texas, issued against solicitation SPE607-23-R-0202 and awarded March 6, 2023.
+
+[88869] 2024-09-19 art=3911782 heading=DEFENSE LOGISTICS AGENCY | awardee_added | single_award $86000000.00 | type=None
+  companies: The Akana Group
+  ids: SPE8EC-24-D-0041
+  desc: agricultural equipment, issued against solicitation SPE8EC-21-R-0006 and awarded July 29, 2022
+  SOURCE: UPDATE: The Akana Group, Houston, Texas (SPE8EC-24-D-0041, $86,000,000), has been added as an awardee to the multiple award contract for agricultural equipment, issued against solicitation SPE8EC-21-R-0006 and awarded July 29, 2022.
+
+[93234] 2023-06-26 art=3439552 heading=AIR FORCE | task_order | order_amount $43112220.00 | type=time-and-materials
+  companies: Carahsoft Technology Corp.
+  ids: 
+  desc: path to production operations and support, under the General Services Administration multiple award schedule for contract GS35F0119Y. This t
+  SOURCE: Carahsoft Technology Corp., Reston, Virginia, has been awarded a $43,112,220 time and materials ceiling task order for path to production operations and support, under the General Services Administration multiple award schedule for contract GS35F0119Y. This task order
+
+[119838] 2016-03-29 art=707595 heading=DEFENSE LOGISTICS AGENCY | awardee_added | None $None | type=None
+  companies: Source One Distributors Inc.
+  ids: SPE1C1-16-D-1043
+  desc: 
+  SOURCE: UPDATE: Source One Distributors Inc.,*** Wellington, Florida (SPE1C1-16-D-1043), has been added as an awardee to the multiple award contract issued against solicitation SPM1C1-12-R-0031 announced Dec. 8, 2011.
+
+[101551] 2021-02-08 art=2497472 heading=NAVY | new_award | option_amount $16479750.00 | type=fixed-price; firm-fixed-price
+  companies: American Petroleum Tankers LLC
+  ids: N32205-17-C-3502
+  desc: exercise a one-year option in support of the Department of Defense Logistics Agency Energy aboard the M/V Evergreen State
+  SOURCE: American Petroleum Tankers LLC, Blue Bay, Pennsylvania (N3220517C3502), is awarded a $16,479,750 option (P00021) for the fixed-price portion of a previously awarded firm-fixed-price contract with reimbursable elements to exercise a one-year option in support of the Department of Defense Logistics Agency Energy aboard the M/V Evergreen State. This contract includes a one-year-firm period of the performance, three one-year options periods, and one 11-month option period, which if exercised would bring the cumulative value of this contract to $81,048,250.
+
+[85903] 2025-08-15 art=4276566 heading=WASHINGTON HEADQUARTERS SERVICES | task_order | order_amount $12214797.00 | type=None
+  companies: Deloitte Consulting LLP
+  ids: HQ0034-16-A-0015
+  desc: 
+  SOURCE: Deloitte Consulting LLP, Arlington, Virginia, has been awarded a task order contract (HQ0034-16-A-0015). The amount of this action is $12,214,797. Fiscal 2025 operations and maintenance funds in the amount of $6,140,182 are being obligated at the time of the award. The cumulative total of the contract is $71,717,690. The purpose of this contract is to provide assessments, policy recommendations, and support for the Office of the Deputy Assistant Secretary for Logistics. The work will be performed in Office of the Deputy Assistant Secretary of Defense for Logistics in the Pentagon and the Mark Center. The estimated contract completion date is 
+
+[119861] 2016-03-28 art=706580 heading=NAVY | modification | modification_amount $18510667.00 | type=cost-plus-fixed-fee
+  companies: Lockheed Martin Corp., Lockheed Martin Aeronautics Co.
+  ids: N00019-16-C-0008
+  desc: development efforts for the Block 4 System Functional Review in support of the F-35A/B/C aircraft
+  SOURCE: Lockheed Martin Corp., Lockheed Martin Aeronautics Co., Fort Worth, Texas, is being awarded $18,510,667 for modification P00002 to a previously awarded cost-plus-fixed-fee contract (N00019-16-C-0008) for development efforts for the Block 4 System Functional Review in support of the F-35A/B/C aircraft. Block 4 is a modernization program that includes new and upgraded capabilities to provide enhancements and continuous improvements to maintain viability against evolving threats, reduce life cycle costs, and improve operational suitability. Work will be performed in Fort Worth, Texas, and is expected to be completed in May 2017. International pa
+
+[87271] 2025-03-13 art=4119509 heading=WASHINGTON HEADQUARTERS SERVICES | new_award | single_award $8869012.00 | type=firm-fixed-price
+  companies: Great Hill Solutions LLC
+  ids: HQ0034-24-C-0031
+  desc: 
+  SOURCE: Great Hill Solutions LLC, Chantilly, Virginia, is awarded an $8,869,012 firm-fixed-price contract (HQ003424C0031). The total, if all options are exercised, is $23,547,794. The purpose of the contract is to provide the Defense Security Cooperation Agency contract management and contracting officers representative support, Program Management Office operations and management, and data management support services. Title 22 Funding (Foreign Military Sales) in the amount of $4,521,460 is being obligated at the time of the award. The work will be performed in Crystal City, Virginia. Washington Headquarters Services, Arlington, Virginia, is the contr
+
+[92024] 2023-09-28 art=3541876 heading=DEFENSE HUMAN RESOURCES ACTIVITY | new_award | single_award $454593983.00 | type=None
+  companies: MullenLowe U.S. Inc.
+  ids: H98210-23-D-0004
+  desc: joint advertising, market research and studies marketing communication services
+  SOURCE: MullenLowe U.S. Inc., Boston, Massachusetts, was awarded a $454,593,983 ceiling, indefinite-delivery/indefinite-quantity contract for joint advertising, market research and studies marketing communication services. This contract provides for brand planning, identifying target markets, design and development of creative content, conducting and administrating national multi-media advertising campaigns and maintaining and operating website properties. Work will be primarily performed at the contractor's site in Boston, Massachusetts, with an expected completion date of Sept. 27, 2029. The task orders issued under this contract will be funded wit
+
+[106992] 2019-09-19 art=1966024 heading=NAVY | modification | modification_amount $19867103.00 | type=cost-plus-fixed-fee
+  companies: BAE Systems Technology Solutions & Services Inc.
+  ids: N00030-19-C-0007
+  desc: logistics engineering and integration support of the U.S. Ohio-class and UK Vanguard-class Strategic Weapon System (SWS) platforms, includin
+  SOURCE: BAE Systems Technology Solutions & Services Inc., Rockville, Maryland, is being awarded a $19,867,103 cost-plus-fixed-fee contract modification (P00007) to a previously awarded and announced contract (N00030-19-C-0007) to provide logistics engineering and integration support of the U.S. Ohio-class and UK Vanguard-class Strategic Weapon System (SWS) platforms, including support of future concepts. Work will be performed in Saint Mary's, Georgia (47.8 %); Mechanicsburg, Pennsylvania (30.9 %); Rockville, Maryland (11.7 %); Silverdale, Washington (3.2 %);Portsmouth, Virginia (1.07 %); Mount Dora, Florida (1.07 %); NewMarket, Maryland (1.07 %); Ca
+
+[105500] 2020-02-07 art=2078385 heading=DEFENSE LOGISTICS AGENCY | awardee_added | None $None | type=None
+  companies: Wright & Wright Machinery Co., Inc.
+  ids: SPE8EC-20-D-0054
+  desc: 
+  SOURCE: UPDATE: Wright & Wright Machinery Co., Inc.,** Monticello, Kentucky (SPE8EC-20-D-0054), has been added as an awardee to the multiple-award contract issued against solicitation SPE8EC-17-R-0002 announced Nov. 8, 2016.
+
+[95098] 2022-11-21 art=3225002 heading=DEFENSE LOGISTICS AGENCY | awardee_added | single_award $12129647.00 | type=None
+  companies: Avfuel Corp.
+  ids: SPE607-23-D-0006
+  desc: fuel support at St. George Municipal Airport, Utah, issued against solicitation SPE607-22-R-0200 and awarded May 4, 2022
+  SOURCE: UPDATE: Avfuel Corp., Ann Arbor, Michigan (SPE607-23-D-0006, $12,129,647), has been added as an awardee to the multiple award contract for fuel support at St. George Municipal Airport, Utah, issued against solicitation SPE607-22-R-0200 and awarded May 4, 2022.
+
+[88854] 2024-09-19 art=3911782 heading=ARMY | other | None $None | type=None
+  companies: 
+  ids: 
+  desc: 
+  SOURCE: BBGS SP.

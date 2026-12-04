@@ -1,0 +1,239 @@
+import { useState, type ReactNode } from 'react'
+import { ChartOrTable, TrendLine } from '../components/charts'
+import { Badge, ErrorBox, Loading, td, th } from '../components/ui'
+import { useAsync } from '../hooks/useAsync'
+import { researchApi, type Cohort, type GapArea, type KeyStat, type Pathway, type ResearchReport, type TechMix } from '../services/research'
+import { NeoMoneySection, PrioritiesSection } from './ResearchPriorities'
+
+const COHORT_ORDER: Cohort[] = ['traditional', 'scaled_entrant', 'neo_prime', 'university', 'government', 'other']
+const COLOR: Record<string, number> = Object.fromEntries(COHORT_ORDER.map((c, i) => [c, i]))
+const usd = (v: number) => (v >= 1e12 ? `$${(v / 1e12).toFixed(1)}T` : v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : `$${Math.round(v / 1e6)}M`)
+
+/** Who invents defense technology, who gets paid to build it, and how innovation moves between them. */
+export default function Research() {
+  const r = useAsync(() => researchApi.report(), [])
+  if (r.error) return <ErrorBox error={r.error} />
+  if (!r.data) return <Loading what="Computing the research answer (inventions, obligations, relationships)" />
+  const d = r.data
+  return (
+    <div className="mx-auto max-w-[1100px] space-y-10">
+      <header className="pt-2">
+        <p className="eyebrow eyebrow-accent">The research question</p>
+        <h1 className="mt-1 max-w-3xl text-2xl font-semibold leading-snug tracking-tight text-ink sm:text-[28px]">{d.question}</h1>
+        <Narrative d={d} />
+      </header>
+      <Section id="invent" letter="A" q="Who invents?" note="Defense-core inventions by first-listed owner type, by filing year.">
+        <WhoInvents d={d} />
+      </Section>
+      <Section id="paid" letter="B" q="Who gets paid to develop and deliver?" note="DoD R&D and product (production) contract obligations by recipient type, by fiscal year.">
+        <WhoGetsPaid d={d} />
+      </Section>
+      <Section id="gap" letter="C" q="Where is the gap?" note="The same technology definitions on both sides: defense-core inventions vs obligations on announced DoD contracts.">
+        <Gap d={d} />
+      </Section>
+      <Section id="move" letter="D" q="How does innovation move?" note={`Pilot market: ${d.pilot.patents.name}. Citations are signals, not proof of transfer.`}>
+        <Moves d={d} />
+      </Section>
+      <PrioritiesSection letter="E" />
+      <NeoMoneySection letter="F" />
+    </div>
+  )
+}
+
+function Narrative({ d }: { d: ResearchReport }) {
+  const n = d.narrative
+  return (
+    <div className="mt-5 space-y-6">
+      {n.headline && <p className="max-w-3xl border-l-2 border-accent bg-surface py-3 pr-4 pl-4 text-[16px] font-medium leading-relaxed text-ink">{n.headline}</p>}
+      {n.key && n.key.length > 0 && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{n.key.map((k) => <KeyCard key={k.label} k={k} />)}</div>)}
+      {d.tech_mix && <TechMixTable m={d.tech_mix} />}
+    </div>
+  )
+}
+
+const KIND: Record<string, [string, 'good' | 'info' | 'warn' | 'crit' | 'neutral']> = {
+  'rising on both': ['Rising on both', 'good'], 'money-led': ['Money-led', 'info'], 'invention-led': ['Invention-led', 'warn'],
+  'falling on both': ['Falling on both', 'crit'], steady: ['Steady', 'neutral'],
+}
+
+function Shift({ e, l, move }: { e: number; l: number; move: string }) {
+  const f = (v: number) => `${v < 1 ? v.toFixed(1) : v.toFixed(0)}%`
+  const arrow = move === 'rising' || move === 'new' ? <span className="text-[var(--good-ink)]">▲</span>
+    : move === 'falling' ? <span className="text-[var(--critical)]">▼</span> : <span className="text-muted">–</span>
+  return <span className="whitespace-nowrap tabular"><span className="text-muted">{f(e)} → </span><span className="font-semibold text-ink">{f(l)}</span> {arrow}</span>
+}
+
+function TechMixTable({ m }: { m: TechMix }) {
+  const [all, setAll] = useState(false)
+  const thin = m.areas.filter((a) => !a.sufficient).length
+  const rows = m.areas.filter((a) => all || a.sufficient)
+  return (
+    <div className="rounded-lg border border-line bg-surface p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-[15px] font-semibold text-ink">How the technology mix changed</h3>
+        <span className="text-[12px] text-ink-2">
+          Inventions {m.periods.early.patents} → {m.periods.late.patents} · Contract dollars {m.periods.early.contracts} → {m.periods.late.contracts}
+        </span>
+      </div>
+      <p className="mt-1 max-w-3xl text-[12px] text-ink-2">
+        Each area's share of defense-core inventions and of contract dollars; areas gaining on <em>both</em> sides rank first.
+      </p>
+      <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[720px] text-[13px]">
+        <thead className="border-b border-line"><tr>
+          <th className={th}>Technology</th><th className={th}>Share of inventions</th><th className={th}>Share of contract $</th>
+          <th className={th}>Momentum</th><th className={th} title="Invention less concentrated · contract dollars less concentrated · non-prime share of dollars up">Decentralizing</th>
+        </tr></thead>
+        <tbody>{rows.map((a) => {
+          const c = a.concentration
+          return (
+            <tr key={a.area} className={`border-b border-line last:border-0 ${a.sufficient ? '' : 'text-muted opacity-70'}`}>
+              <td className={`${td} font-medium`}>{a.name}</td>
+              <td className={td}><Shift e={a.patents.share.early} l={a.patents.share.late} move={a.patent_move} /></td>
+              <td className={td}><Shift e={a.dollars.share.early} l={a.dollars.share.late} move={a.dollar_move} /></td>
+              <td className={td}>{a.sufficient ? <Badge tone={KIND[a.kind]?.[1] ?? 'neutral'}>{KIND[a.kind]?.[0] ?? a.kind}</Badge> : <span className="text-xs">too few records</span>}</td>
+              <td className={td} title={[`Invention HHI ${c.early.patent_hhi.toFixed(0)} → ${c.late.patent_hhi.toFixed(0)}`,
+                `Contract HHI ${c.early.contract_hhi.toFixed(0)} → ${c.late.contract_hhi.toFixed(0)}`,
+                `Non-prime share of $ ${c.early.non_prime_dollar_share ?? '-'}% → ${c.late.non_prime_dollar_share ?? '-'}%`].join('\n')}>
+                <span className="tracking-widest text-accent">{'●'.repeat(a.decentralizing.length)}<span className="text-line">{'●'.repeat(3 - a.decentralizing.length)}</span></span>
+                <span className="ml-1.5 text-[11px] text-ink-2">{a.decentralizing.length === 3 ? 'all signals' : a.decentralizing.join(', ')}</span>
+              </td>
+            </tr>)
+        })}</tbody>
+      </table></div>
+      <div className="mt-2 flex flex-wrap items-center justify-end gap-2 text-[11px] text-muted">
+        {thin > 0 && <button onClick={() => setAll(!all)} className="text-accent-ink hover:underline">{all ? 'Hide' : 'Show'} {thin} areas with too few records</button>}
+      </div>
+    </div>
+  )
+}
+
+function KeyCard({ k }: { k: KeyStat }) {
+  const fmt = (v: number) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)}${k.unit ?? ''}`
+  return (
+    <div className="flex flex-col rounded-lg border border-line border-t-2 border-t-accent bg-surface p-4">
+      <div className="text-[12px] leading-snug text-ink-2">{k.label}</div>
+      {k.count != null ? (
+        <div className="mt-2 text-[28px] font-semibold leading-none tracking-tight text-ink tabular">{k.count}<span className="text-[16px] font-normal text-muted"> of {k.of}</span></div>
+      ) : k.early != null && k.late != null && (
+        <div className="mt-2 flex items-baseline gap-2 tabular">
+          <span className="text-[16px] text-muted">{fmt(k.early)}</span><span className="text-muted">→</span>
+          <span className="text-[28px] font-semibold leading-none tracking-tight text-ink">{fmt(k.late)}</span>
+        </div>)}
+      {k.from && <div className="mt-1 text-[11px] text-muted">{k.from} → {k.to}</div>}
+      <div className="mt-auto pt-2 text-[12px] font-medium leading-snug text-ink">{k.note}</div>
+    </div>
+  )
+}
+
+function Section({ id, letter, q, note, children }: { id: string; letter: string; q: string; note: string; children: ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-20 border-t border-line pt-8">
+      <p className="eyebrow mb-3">Section {letter} <span className="text-[var(--axis)]">//</span> {id}</p>
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 grid h-7 min-w-7 shrink-0 place-items-center border border-accent/60 bg-accent/10 px-1 font-mono text-[11px] font-semibold text-accent-ink">{letter}</span>
+        <div className="min-w-0"><h2 className="text-lg font-semibold tracking-tight text-ink">{q}</h2><p className="mt-1 max-w-3xl text-[13px] text-ink-2">{note}</p></div>
+      </div>
+      <div className="mt-5">{children}</div>
+    </section>
+  )
+}
+
+function Panel({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0 rounded-lg border border-line bg-surface p-4">
+      <h3 className="text-[13px] font-semibold text-ink">{title}</h3>
+      {note && <p className="mt-0.5 text-xs text-muted">{note}</p>}
+      <div className="mt-3">{children}</div>
+    </div>
+  )
+}
+
+function CohortTrend({ rows, labels, x, height = 240 }: { rows: { x: string; share: Record<Cohort, number> }[]; labels: Record<Cohort, string>; x: string; height?: number }) {
+  const series = COHORT_ORDER.map((c) => labels[c])
+  const data = rows.map((r) => ({ x: r.x, ...Object.fromEntries(COHORT_ORDER.map((c) => [labels[c], r.share[c]])) }))
+  return <ChartOrTable chart={<TrendLine measure="percent" series={series} height={height} colorIndex={Object.fromEntries(COHORT_ORDER.map((c) => [labels[c], COLOR[c]]))} data={data} />}
+    table={<table className="w-full text-[12px]"><thead><tr className="border-b border-line"><th className={th}>{x}</th>{series.map((s) => <th key={s} className={th}>{s}</th>)}</tr></thead>
+      <tbody>{data.map((r) => <tr key={r.x} className="border-b border-line last:border-0"><td className={td}>{r.x}</td>{series.map((s) => <td key={s} className={`${td} tabular`}>{(r as Record<string, number | string>)[s]}%</td>)}</tr>)}</tbody></table>} />
+}
+
+// ------------------------------------------------------------------- A ---
+function WhoInvents({ d }: { d: ResearchReport }) {
+  const ys = d.invention.definitions.defense_core?.years ?? []
+  return (
+    <Panel title="Share of inventions by owner type" note="Inventions with a known owner">
+      <CohortTrend x="Year" labels={d.cohort_labels} rows={ys.map((y) => ({ x: String(y.year), share: y.cohort_share }))} />
+    </Panel>
+  )
+}
+
+// ------------------------------------------------------------------- B ---
+function WhoGetsPaid({ d }: { d: ResearchReport }) {
+  const rd = d.procurement.scopes.rd ?? [], prod = d.procurement.scopes.product ?? []
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Panel title="R&D obligations by recipient type" note={rd.length ? `DoD total ${usd(rd[rd.length - 1].total)} in FY${rd[rd.length - 1].fiscal_year}` : 'Not loaded yet'}>
+        <CohortTrend x="FY" labels={d.cohort_labels} rows={rd.map((y) => ({ x: `FY${String(y.fiscal_year).slice(2)}`, share: y.cohort_share }))} />
+      </Panel>
+      <Panel title="Production obligations by recipient type" note={prod.length ? `DoD total ${usd(prod[prod.length - 1].total)} in FY${prod[prod.length - 1].fiscal_year}` : 'Not loaded yet'}>
+        <CohortTrend x="FY" labels={d.cohort_labels} rows={prod.map((y) => ({ x: `FY${String(y.fiscal_year).slice(2)}`, share: y.cohort_share }))} />
+      </Panel>
+    </div>
+  )
+}
+
+// ------------------------------------------------------------------- C ---
+function Gap({ d }: { d: ResearchReport }) {
+  const areas = [...d.gap.areas].filter((a) => a.sufficient).sort((a, b) => basis(b).dollars - basis(a).dollars)
+  return (
+    <Panel title="Traditional primes' share at each stage, by technology"
+      note={`Inventions ${d.gap.years.patents[0]}-${d.gap.years.patents[1]} (defense core); obligations FY2016+.`}>
+      <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-[13px]">
+        <thead className="border-b border-line"><tr><th className={th}>Technology</th><th className={`${th} text-right`}>Primes: inventions</th>
+          <th className={`${th} text-right`}>Primes: R&D $</th><th className={`${th} text-right`}>Primes: production $</th><th className={th}>Pattern</th></tr></thead>
+        <tbody>{areas.map((a) => (
+          <tr key={a.area} className="border-b border-line last:border-0">
+            <td className={td}>{a.name}</td>
+            <td className={`${td} text-right tabular`}>{a.patents.cohort_share.traditional.toFixed(0)}%</td>
+            <td className={`${td} text-right tabular`}>{a.procurement.rd.contracts ? `${a.procurement.rd.cohort_share.traditional.toFixed(0)}%` : '-'}</td>
+            <td className={`${td} text-right tabular font-semibold`}>{basis(a).contracts ? `${basis(a).cohort_share.traditional.toFixed(0)}%` : '-'}</td>
+            <td className={td}>{a.pattern ? <Badge tone={a.pattern === 'B' ? 'warn' : 'neutral'}>{PATTERN[a.pattern] ?? a.pattern}</Badge> : '-'}</td>
+          </tr>))}</tbody></table></div>
+    </Panel>
+  )
+}
+
+const PATTERN: Record<string, string> = { A: 'Concentrated on both sides', B: 'Distributed invention, concentrated buying', C: 'Concentrated invention, distributed buying', D: 'Distributed on both sides' }
+const basis = (a: GapArea) => (a.procurement_basis === 'production' ? a.procurement.production : a.procurement.all)
+
+// ------------------------------------------------------------------- D ---
+const EVIDENCE: Record<Pathway['evidence'], [string, 'good' | 'info' | 'warn' | 'neutral']> = {
+  direct_confirmed: ['Direct award (confirmed)', 'good'], indirect_confirmed: ['Indirect link (confirmed)', 'info'],
+  knowledge_signal: ['Cited by awardees (signal)', 'warn'], unresolved: ['No observable link', 'neutral'],
+}
+
+function Moves({ d }: { d: ResearchReport }) {
+  const p = d.pilot, inv = p.pathways.inventors
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{(Object.keys(EVIDENCE) as Pathway['evidence'][]).map((k) => (
+        <div key={k} className="rounded-lg border border-line bg-surface p-3"><div className="text-xs text-muted">{EVIDENCE[k][0]}</div>
+          <div className="mt-1 text-2xl font-semibold text-ink">{p.pathways.summary[k] ?? 0}</div><div className="text-xs text-ink-2">smaller inventors</div></div>))}</div>
+      <details className="rounded-lg border border-line"><summary className="cursor-pointer px-3 py-2 text-[12px] text-ink-2">Inventor by inventor: what links each to procurement</summary>
+        <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-[12px]">
+          <thead className="border-b border-line"><tr><th className={th}>Inventor</th><th className={`${th} text-right`}>Patents</th><th className={th}>Evidence</th><th className={th}>What the records show</th></tr></thead>
+          <tbody>{inv.map((r) => (
+            <tr key={r.inventor} className="border-b border-line last:border-0 align-top">
+              <td className={td}>{r.inventor}</td><td className={`${td} text-right tabular`}>{r.market_patents}</td>
+              <td className={td}><Badge tone={EVIDENCE[r.evidence][1]}>{EVIDENCE[r.evidence][0]}</Badge></td>
+              <td className={`${td} text-ink-2`}>{[
+                r.direct_awards.length ? `${r.direct_awards.length} market award(s)/OT(s) as prime` : '',
+                r.acquired_by ? `acquired by ${r.acquired_by.acquirer} (${r.acquired_by.effective})` : '',
+                r.subcontracts.length ? `reported subcontractor to ${[...new Set(r.subcontracts.map((s) => s.prime))].join(', ')}` : '',
+                r.cited_by_producers.length ? `patents cited by ${r.cited_by_producers.map((c) => c.citing).slice(0, 3).join(', ')}` : '',
+              ].filter(Boolean).join(' · ') || 'nothing in public records yet'}</td>
+            </tr>))}</tbody></table></div>
+      </details>
+    </div>
+  )
+}

@@ -1,0 +1,26 @@
+# What a defense patent is for, from its primary (first-listed) CPC code. Used by the answer page's step 1 and to
+# describe what each military branch funds. Every patent lands in exactly one purpose, so shares add up to 100%.
+#
+# Matching: the longest listed prefix wins (subclass "F41H" before class "F41"). Codes not listed fall into "Other".
+# Edit freely; the answer page re-reads this file.
+version: 2026.1
+
+purposes:
+  weapons: {name: "Weapons and fire control", cpc: [F41A, F41B, F41C, F41F, F41G, F41J, F41]}
+  armor: {name: "Armor and protective equipment", cpc: [F41H, A62B, A41D13, F42D5]}
+  munitions: {name: "Ammunition and explosives", cpc: [F42, C06]}
+  medical: {name: "Medicine and casualty care", cpc: [A61, A62]}
+  biotech: {name: "Biotechnology", cpc: [C12, C07K, C40]}
+  sensing: {name: "Radar, sonar, navigation and sensing", cpc: [G01, G08, G21K]}
+  optics: {name: "Optics, lasers and photonics", cpc: [G02, H01S, G03]}
+  computing: {name: "Computing and AI", cpc: [G06, G05B13, G10L, G16]}
+  quantum: {name: "Quantum", cpc: [G06N10, H04L9/08, B82Y10, H10N60]}
+  comms: {name: "Communications and electronic warfare", cpc: [H04, H01Q, H01P]}
+  electronics: {name: "Electronics and semiconductors", cpc: [H01L, H10, H03, H05, H01B, H01C, H01F, H01G, H01H, H01J, H01R, H01T, H01, G11, G05]}
+  energy: {name: "Energy and power", cpc: [H01M, H02, F01, F02, F03, F04, F23, F24, F25, F27, F28, Y02E]}
+  materials: {name: "Materials and chemistry", cpc: [C01, C02, C03, C04, C05, C07, C08, C09, C10, C11, C21, C22, C23, C25, C30, B01, B05, B22, B32, B82, D01, D03, D04, D06]}
+  manufacturing: {name: "Manufacturing and machinery", cpc: [B33Y, B21, B23, B24, B25, B26, B27, B28, B29, B30, B31, B41, B65, B66, F15, F16, F17]}
+  aircraft_space: {name: "Aircraft, missiles and space", cpc: [B64, F42B10, F42B15]}
+  maritime: {name: "Ships and undersea systems", cpc: [B63, B61]}
+  vehicles: {name: "Ground vehicles", cpc: [B60, B62]}
+  nuclear: {name: "Nuclear", cpc: [G21]}

@@ -1,0 +1,61 @@
+# Program / platform dictionary used by deterministic extraction.
+# `patterns` are case-sensitive regular expressions matched against the award text
+# (contract numbers are masked first). `platform_type` feeds classification as
+# implied context terms; it never overrides what the source says.
+# Editable: add programs here and re-run `python -m backend.cli extract --all --force`.
+version: "1"
+programs:
+  - {name: H-47 Chinook, patterns: ['\b(?:CH|MH|HH)?-?47[A-Z]?\b(?=[^.]{0,40}(?:Chinook|helicopter|aircraft))', '\bH-47\b', '\bChinook\b'], platform_type: helicopter}
+  - {name: H-60 Black Hawk/Seahawk, patterns: ['\b(?:UH|HH|MH|SH|CH)-60[A-Z]?\b', '\bH-60\b', '\bBlack Hawk\b', '\bSeahawk\b'], platform_type: helicopter}
+  - {name: AH-64 Apache, patterns: ['\bAH-64[A-Z]?\b', '\bApache\b'], platform_type: helicopter}
+  - {name: H-53, patterns: ['\b(?:CH|MH)-53[A-Z]?\b', '\bH-53\b'], platform_type: helicopter}
+  - {name: V-22 Osprey, patterns: ['\b(?:MV|CV|CMV)?-?22\b(?=[^.]{0,30}Osprey)', '\bV-22\b', '\bOsprey\b'], platform_type: aircraft}
+  - {name: F-35 Lightning II, patterns: ['\bF-35[ABC]?\b', '\bJoint Strike Fighter\b', '\bLightning II\b'], platform_type: aircraft}
+  - {name: F/A-18, patterns: ['\bF/A-18[A-Z/]*\b', '\bEA-18G\b', '\bSuper Hornet\b', '\bGrowler\b'], platform_type: aircraft}
+  - {name: F-16, patterns: ['\bF-16[A-Z/]*\b'], platform_type: aircraft}
+  - {name: F-15, patterns: ['\bF-15[A-Z]*\b'], platform_type: aircraft}
+  - {name: F-22, patterns: ['\bF-22[A-Z]?\b', '\bRaptor\b'], platform_type: aircraft}
+  - {name: C-130 Hercules, patterns: ['\b(?:[A-Z]{1,2})?C-130[A-Z]*\b', '\bHercules\b'], platform_type: aircraft}
+  - {name: C-17 Globemaster, patterns: ['\bC-17[A-Z]?\b', '\bGlobemaster\b'], platform_type: aircraft}
+  - {name: KC-46 Pegasus, patterns: ['\bKC-46[A-Z]?\b'], platform_type: aircraft}
+  - {name: KC-135, patterns: ['\bKC-135[A-Z]?\b'], platform_type: aircraft}
+  - {name: B-52, patterns: ['\bB-52[A-Z]?\b'], platform_type: aircraft}
+  - {name: B-2, patterns: ['\bB-2\b'], platform_type: aircraft}
+  - {name: B-21, patterns: ['\bB-21\b'], platform_type: aircraft}
+  - {name: P-8 Poseidon, patterns: ['\bP-8[A-Z]?\b', '\bPoseidon\b'], platform_type: aircraft}
+  - {name: E-2 Hawkeye, patterns: ['\bE-2[CD]\b', '\bHawkeye\b'], platform_type: aircraft}
+  - {name: MQ-9 Reaper, patterns: ['\bMQ-9[A-Z]?\b', '\bReaper\b'], platform_type: unmanned}
+  - {name: MQ-4C Triton, patterns: ['\bMQ-4C\b', '\bTriton\b'], platform_type: unmanned}
+  - {name: RQ-4 Global Hawk, patterns: ['\bRQ-4[A-Z]?\b', '\bGlobal Hawk\b'], platform_type: unmanned}
+  - {name: MQ-1C Gray Eagle, patterns: ['\bMQ-1[A-Z]?\b', '\bGray Eagle\b'], platform_type: unmanned}
+  - {name: RQ-7 Shadow, patterns: ['\bRQ-7[A-Z]?\b'], platform_type: unmanned}
+  - {name: MQ-25 Stingray, patterns: ['\bMQ-25\b'], platform_type: unmanned}
+  - {name: DDG 51 Arleigh Burke, patterns: ['\bDDG[- ]?51\b', '\bArleigh Burke\b'], platform_type: ship}
+  - {name: DDG 1000 Zumwalt, patterns: ['\bDDG[- ]?1000\b', '\bZumwalt\b'], platform_type: ship}
+  - {name: Littoral Combat Ship, patterns: ['\bLittoral Combat Ship\b', '\bLCS\b'], platform_type: ship}
+  - {name: Virginia-class Submarine, patterns: ['\bVirginia[- ]class\b', '\bSSN[- ]?774\b'], platform_type: submarine}
+  - {name: Columbia-class Submarine, patterns: ['\bColumbia[- ]class\b', '\bOhio Replacement\b'], platform_type: submarine}
+  - {name: Ford-class Carrier, patterns: ['\bCVN[- ]?7[89]\b', '\bCVN[- ]?8[01]\b', '\bFord[- ]class\b'], platform_type: ship}
+  - {name: Trident II D5, patterns: ['\bTrident(?: II)?(?: D5)?\b'], platform_type: missile}
+  - {name: Aegis, patterns: ['\bAegis\b'], platform_type: weapon_system}
+  - {name: Patriot, patterns: ['\bPatriot\b', '\bPAC-3\b'], platform_type: missile}
+  - {name: THAAD, patterns: ['\bTHAAD\b', '\bTerminal High Altitude Area Defense\b'], platform_type: missile}
+  - {name: Standard Missile, patterns: ['\bSM-[1-6][A-Z]?\b', '\bStandard Missile\b'], platform_type: missile}
+  - {name: Tomahawk, patterns: ['\bTomahawk\b'], platform_type: missile}
+  - {name: Javelin, patterns: ['\bJavelin\b'], platform_type: missile}
+  - {name: Hellfire, patterns: ['\bHellfire\b', '\bJAGM\b'], platform_type: missile}
+  - {name: AMRAAM, patterns: ['\bAMRAAM\b', '\bAIM-120[A-Z]?\b'], platform_type: missile}
+  - {name: Sidewinder, patterns: ['\bAIM-9[A-Z]?\b', '\bSidewinder\b'], platform_type: missile}
+  - {name: JDAM, patterns: ['\bJDAM\b', '\bJoint Direct Attack Munition\b'], platform_type: munition}
+  - {name: GMLRS, patterns: ['\bGMLRS\b', '\bGuided Multiple Launch Rocket System\b'], platform_type: munition}
+  - {name: HIMARS, patterns: ['\bHIMARS\b'], platform_type: ground_vehicle}
+  - {name: Stryker, patterns: ['\bStryker\b'], platform_type: ground_vehicle}
+  - {name: Abrams, patterns: ['\bAbrams\b', '\bM1A[12]\b'], platform_type: ground_vehicle}
+  - {name: Bradley, patterns: ['\bBradley\b'], platform_type: ground_vehicle}
+  - {name: JLTV, patterns: ['\bJLTV\b', '\bJoint Light Tactical Vehicle\b'], platform_type: ground_vehicle}
+  - {name: HMMWV, patterns: ['\bHMMWVs?\b', '\bHumvee\b', '\bHigh Mobility Multipurpose Wheeled Vehicle\b'], platform_type: ground_vehicle}
+  - {name: MRAP, patterns: ['\bMRAP\b', '\bMine Resistant Ambush Protected\b'], platform_type: ground_vehicle}
+  - {name: GPS, patterns: ['\bGPS(?: III| IIF| OCX)?\b', '\bGlobal Positioning System\b'], platform_type: space}
+  - {name: SBIRS, patterns: ['\bSBIRS\b', '\bSpace-Based Infrared System\b'], platform_type: space}
+  - {name: EELV / NSSL Launch, patterns: ['\bEELV\b', '\bEvolved Expendable Launch Vehicle\b', '\bNational Security Space Launch\b'], platform_type: space}
+  - {name: Ground-Based Midcourse Defense, patterns: ['\bGround-[Bb]ased Midcourse Defense\b', '\bGMD\b'], platform_type: missile}

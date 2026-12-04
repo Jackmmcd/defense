@@ -1,0 +1,26 @@
+# Plain-language names for CPC codes shown on the answer page (step 3, specific technologies). CPC titles spell out
+# the whole classification hierarchy and read poorly; codes not listed here get an automatic short label from their
+# title (backend/patents/story.py: cpc_label). Add a code when a new one surfaces with an awkward label.
+labels:
+  C12N9/226: "Nucleases (DNA- and RNA-cutting enzymes)"
+  C12N1/20: "Engineered bacteria"
+  C12N15/86: "Viral vectors for genetic engineering"
+  A61P31/14: "Antivirals for RNA viruses"
+  G06N10/40: "Quantum computing hardware"
+  G06N10/20: "Quantum computing models and algorithms"
+  G06V10/82: "Image recognition with neural networks"
+  G06N3/048: "Neural network architectures"
+  G06N3/049: "Temporal (spiking) neural networks"
+  G06N3/08: "Neural network training"
+  G06N5/01: "Search and planning algorithms"
+  F41A19/01: "Shot counters in firearms"
+  F41G1/30: "Reflex sights for small arms"
+  F41H13/0062: "Directed-energy weapons"
+  H04K3/224: "Jamming detection and monitoring"
+  B22F10/28: "Metal 3D printing (powder bed fusion)"
+  B33Y70/00: "Materials for 3D printing"
+  F01D9/02: "Turbine stator nozzles"
+  F01D5/187: "Turbine blade cooling"
+  F01D25/12: "Turbine cooling"
+  F02C3/04: "Gas-turbine engines"
+  F02C7/18: "Gas-turbine cooling"

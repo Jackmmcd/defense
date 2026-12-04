@@ -1,0 +1,80 @@
+# Definitions used to identify defense-sector patents (editable; rebuild with `patents-flags`).
+# Every definition is stored as a separate flag so results can be reported per definition
+# and never silently mixed. Version this file when definitions change.
+version: "2026.1"
+
+# 1. DoD-funded: federal-interest statement attributed to the Department of Defense.
+dod_funding:
+  level_one: ["Department of Defense"]
+
+# 2. Government-owned: assignee_type 6 = US federal government (PatentsView coding).
+#    DoD ownership is recognised from the organization name.
+us_government_assignee_types: [6]
+dod_owner_patterns:
+  Army: '\bArmy\b'
+  Navy: '\bNavy\b|\bNaval\b|Marine Corps'
+  Air Force: '\bAir Force\b|Space Force'
+  DARPA: 'Defense Advanced Research'
+  DoD (other): 'Secretary of Defense|Department of Defense|Defense Threat|Missile Defense|National Security Agency'
+
+# 3. Contractor-owned: assignee organization matched (deterministic name normalization) to a
+#    company in the contract dataset with at least this many announced award actions, or with any FPDS Other
+#    Transaction agreement (OT-only companies, e.g. Saronic, have no announcements).
+contractor_min_awards: 3
+#    Matching runs in order: exact name key; then the longest distinctive (2+ word) contractor key that
+#    prefixes the assignee key ("LOCKHEED MARTIN ENERGY SYSTEMS" -> LOCKHEED MARTIN); then these aliases.
+#    Aliases are name lineage only (regex on the normalized assignee key -> contractor key). Acquisitions of a
+#    differently named company (e.g. McDonnell Douglas -> Boeing) are deliberately NOT mapped.
+contractor_aliases:
+  - ["^LOCKHEED( |$)", "LOCKHEED MARTIN"]
+  - ["^NORTHROP( |$)", "NORTHROP GRUMMAN"]
+  - ["^BAE SYSTEMS( |$)", "BAE SYSTEMS"]
+  - ["^(L-3|L3)( |$)", "L3HARRIS TECHNOLOGIES"]
+  - ["^L3HARRIS( |$)", "L3HARRIS TECHNOLOGIES"]
+  - ["^TEXTRON( |$)", "TEXTRON"]
+  - ["^GENERAL DYNAMICS( |$)", "GENERAL DYNAMICS"]
+  - ["^RAYTHEON( |$)", "RAYTHEON"]
+  - ["^GENERAL ELECTRIC( |$)", "GENERAL ELECTRIC"]
+
+# 4. Defense technology classes (CPC prefixes). Core = inherently military; dual = dual-use.
+defense_cpc_core: ["F41", "F42", "G21J", "B63G", "H04K"]
+defense_cpc_dual: ["G01S", "B64G", "B64U", "B64C2201", "F41H"]
+
+# Innovation topics: a document gets a topic if any CPC prefix OR the title pattern matches.
+topics:
+  AI / machine learning:
+    cpc: ["G06N3", "G06N5", "G06N7", "G06N20"]
+    title: 'machine learning|neural network|artificial intelligence|deep learning'
+  Autonomy & unmanned systems:
+    cpc: ["B64U", "B64C2201", "G05D1"]
+    title: '\bunmanned\b|\bautonomous\b|\bdrone'
+  Hypersonics:
+    cpc: []
+    title: 'hypersonic|scramjet'
+  Directed energy:
+    cpc: ["F41H13", "H01S3"]
+    title: 'directed energy|high[- ]energy laser|high[- ]power microwave'
+  Quantum:
+    cpc: ["G06N10", "B82Y10", "H04L9/0852"]
+    title: '\bquantum\b'
+  Cyber & secure communications:
+    cpc: ["H04L9", "H04L63", "G06F21"]
+    title: '\bcyber|intrusion detection|malware'
+  Space:
+    cpc: ["B64G"]
+    title: '\bsatellite|spacecraft'
+  Radar, sonar & navigation:
+    cpc: ["G01S"]
+    title: '\bradar\b|\bsonar\b|\blidar\b'
+  Electronic warfare:
+    cpc: ["H04K"]
+    title: 'jamming|electronic warfare|countermeasure'
+  Weapons:
+    cpc: ["F41A", "F41B", "F41C", "F41F", "F41G", "F41J"]
+    title: '\bweapon|\bmissile|\bfirearm'
+  Ammunition & explosives:
+    cpc: ["F42"]
+    title: 'ammunition|projectile|warhead|explosive'
+  Armor & protection:
+    cpc: ["F41H1", "F41H5", "F41H7"]
+    title: '\barmor\b|\barmour\b|ballistic protection'

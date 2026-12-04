@@ -1,0 +1,179 @@
+# Shared technology lens for patents AND contracts (rebuild with `python -m backend.cli tech-build`).
+#
+# Framework: the Critical and Emerging Technologies list of the National Security Science & Technology Strategy
+# (OSTP, August 2026, Appendix A), which implements the 2025 National Security Strategy. Area names follow the
+# NSSTS; the rules that map documents to them are ours, written to be auditable:
+#
+#   cpc      CPC prefixes (patents only). A patent matches if ANY of its CPC codes starts with a prefix.
+#            CPC codes are assigned by patent examiners, so this is the highest-precision signal.
+#   text     Case-insensitive regex for phrases specific enough to stand alone. Applied to patent title + abstract
+#            and to contract text (announcement paragraph + USAspending description).
+#   exclude  Regex; matched spans are removed before the text rule runs (e.g. "quantum dot").
+#
+# group:  transformative = the three areas the NSSTS calls potentially transformative (AI & autonomy,
+#         biotechnology, quantum); enabling = the other key enabling technologies of NSSTS Pillar 1.
+# Every match records which rule fired and the evidence. A document can belong to several areas.
+version: "2026.2"
+source: "National Security Science & Technology Strategy (OSTP, Aug 2026), Appendix A: Critical and Emerging Technologies"
+
+areas:
+  - key: ai_autonomy
+    name: AI and autonomy
+    group: transformative
+    cpc: [G06N3, G06N5, G06N7, G06N20, G06V, G06F18, G05D1, B60W60, B64U, B25J9/16]
+    # 2026-11: added named AI programs and phrasing used in recent awards (Maven Smart System, frontier/agentic AI,
+    # AI-enabled/AI-driven, autonomy, Skyborg, automatic target recognition). A bare "AI" is NOT matched: company
+    # names ("Response AI Solutions") and "LLM" (long lead material) produced false positives in a dry run.
+    text: 'artificial intelligence|machine learning|deep learning|neural network|computer vision|foundation model|large language model|autonomous (vehicle|system|navigation|operation|platform|vessel|aircraft|robot|surface|underwater)|\bunmanned\b|uncrewed|\bdrones?\b|\bUAVs?\b|\bUAS\b|\bUUVs?\b|\bUSVs?\b|swarm(s|ing)? of (drones|robots|vehicles|unmanned)|robotic (system|vehicle|platform)|multi[- ]agent|\bAI[- ](enabled|powered|driven|based|ready|tools?|models?|software|platforms?|capabilit\w*|agents?|assistants?|applications?|integration|readiness|workflows?|analytics|technolog\w*|prototyp\w*|adoption|compute|inference|/ ?ML)\b|\b(generative|agentic|frontier|enterprise|tactical|edge|responsible|trusted|conversational|applied)[- ]AI\b|\bAI ?(/|and|&) ?(ML|machine learning|autonomy|data)\b|\bML ?(/|and|&) ?AI\b|machine[- ]learning|maven smart system|project maven|algorithmic warfare|natural language processing|large language models?|data (labeling|labelling|annotation)|\bautonomy\b|autonomous (attritable|capabilit\w*|teaming|combat|weapons?|drones?|swarms?|mission)|\bskyborg\b|collaborative combat aircraft|human[- ]machine teaming|manned[- ]unmanned teaming|computer[- ]vision|automatic target recognition|\bATR\b algorithms?'
+    exclude: 'program executive office,? (for )?unmanned|\bPEO unmanned|(?-i:\b[A-Z][\w&-]* AI (Solutions|Inc|LLC|Corp|Co|Technologies)\b)'
+
+  - key: biotech
+    name: Biotechnology
+    group: transformative
+    cpc: [C12N, C12P, C12Q, C07K, C40B, G16B, A61K39, A61K48]
+    text: 'biotechnolog|synthetic biology|gene editing|\bCRISPR\b|genetically engineered|biomanufactur|bioprocess|recombinant (protein|DNA)|protein design|\bvaccine|neurotechnolog'
+
+  - key: quantum
+    name: Quantum information technologies
+    group: transformative
+    cpc: [G06N10, H04B10/70, H04L9/0852, H04L9/0855, H04L9/0858, G01R33/035]
+    text: 'quantum (comput|information|sensing|sensor|network|communication|key distribution|processor|bit|entangle|memory|algorithm|annealing)|\bqubits?\b|quantum[- ]secure|atom interferomet|\bentangled (photon|state|qubit)|\bQKD\b'
+    exclude: 'quantum (dot|well|efficiency|yield|cascade)'
+
+  - key: manufacturing
+    name: Advanced manufacturing and materials
+    group: enabling
+    cpc: [C01B32, B82Y30, C04B35, B33Y, B22F10, B29C64, C22C30]
+    text: 'metamaterial|graphene|carbon nanotube|additive(ly)? manufactur|3[- ]?D[- ]print|ceramic matrix composite|high[- ]entropy alloy|nanomaterial|nanomanufactur|\baerogel|digital (twin|thread)|advanced composite|rare[- ]earth[- ]free'
+
+  - key: comms
+    name: Communications and networking
+    group: enabling
+    cpc: [H04W, H04L45, H04L41, H04B7/185, H04B10/11, H04B10/112, H04B10/118]
+    text: '\b5G\b|\b6G\b|millimeter[- ]wave (communication|network|radio)|massive MIMO|open RAN|\bO-RAN\b|mesh network|ad[- ]hoc network|tactical (data )?(network|radio|data link|communication)|\bdata ?links?\b|link[- ]16|software[- ]defined (radio|network)|free[- ]space optical|laser communication|optical (link|crosslink)|spectrum (access|sharing)|delay[- ]tolerant|adaptive waveform|satellite communication'
+
+  - key: directed_energy
+    name: Directed energy
+    group: enabling
+    cpc: [F41H13, H01S3]
+    text: 'directed[- ]energy|high[- ]energy laser|high[- ]power(ed)? laser|laser weapon|high[- ]power(ed)? microwave|\bHPM\b|\bHEL\b|particle beam'
+    exclude: 'directed energy (and space vehicles? )?directorates?|high[- ]power(ed)? lasers? (beams? )?((is |are )?used )?(for |to )?(drill|cut|weld|machin|clad|material process)\w*|laser (drilling|cutting|welding) of'
+
+  - key: computing
+    name: Future computing technologies
+    group: enabling
+    cpc: [G06F8, G06F9, G06F15/16, G06F15/76, G06F15/78, G06F15/80, G06F16, G06N3/063, G06F3/015]
+    text: 'high[- ]performance computing|supercomput|cloud (computing|services|environment|infrastructure|platform)|\bcloud\b|software[- ]defined|\bDevSecOps\b|neuromorphic|photonic comput|edge (computing|device)|brain[- ]computer interface|spatial computing|data (analytics|fabric|platform)'
+    exclude: 'point cloud|cloud (of|cover|point|chamber|seeding|droplet)|(smoke|dust|vapou?r|plasma|electron|gas) cloud|software[- ]defined (radio|network)'
+
+  - key: hypersonics
+    name: Hypersonics and advanced missiles
+    group: enabling
+    cpc: [F02K7/10, F02K7/12, F02K7/14, F02K7/16, F02K7/18, F42B15, F41G7]
+    text: 'hypersonic|scramjet|ramjet|boost[- ]glide|glide (body|vehicle)|thermal protection system|conventional prompt strike|solid rocket motor|missile (seeker|propulsion|airframe|guidance)|guided missile'
+    exclude: '(underwater|undersea|ocean|subsea) glid\w*( bod(y|ies)| vehicles?)?'
+
+  - key: cyber
+    name: Information management and cybersecurity
+    group: enabling
+    cpc: [G06F21, H04L9, H04L63]
+    text: 'cyber|information assurance|intrusion detection|malware|encrypt|cryptograph|zero trust|post[- ]quantum|distributed ledger|blockchain|digital identity|biometric|supply chain (security|assurance)|industrial control system|operational technology (security|network)'
+    exclude: 'cyber command|cyberspace capabilities center|cyber center of excellence'
+
+  - key: nuclear
+    name: Nuclear energy
+    group: enabling
+    cpc: [G21B, G21C, G21D]
+    text: 'nuclear reactor|microreactor|small modular reactor|fission (reactor|power|energy)|nuclear fission|fusion (energy|reactor|power|plasma)|nuclear (power plant|propulsion|thermal propulsion|electric propulsion)|radioisotope (power|thermoelectric|heater)'
+
+  - key: pnt
+    name: Positioning, navigation and timing
+    group: enabling
+    cpc: [G01S19, G01C21, G01C19, G01C25, G04F5/14]
+    text: 'positioning,? navigation,? and timing|\bPNT\b|\bGPS\b|\bGNSS\b|inertial (navigation|measurement)|atomic clock|chip[- ]scale (clock|atomic)|anti[- ]jam (GPS|navigation|antenna)|(GPS|GNSS|navigation) (spoofing|jamming|denied)|M-code|alternative navigation'
+
+  - key: microelectronics
+    name: Semiconductors and microelectronics
+    group: enabling
+    cpc: [H01L, H10, G06F30/39, G06F30/3, B81B]
+    text: 'microelectronic|semiconductor (device|chip|fabrication|manufactur|foundr)|integrated circuits?|\bASICs?\b|\bFPGAs?\b|radiation[- ]harden|trusted foundry|gallium nitride|\bGaN\b|silicon carbide|chiplet|wafer|\bMEMS\b|heterogeneous integration|advanced packaging|integrated photonic'
+
+  - key: sensing
+    name: Sensing and signature management
+    group: enabling
+    cpc: [G01S7, G01S13, G01S15, G01S17, G01V, G01J5, H04N5/33, H04N23/23, H04K, F41H3, H01Q17]
+    text: '\bradars?\b|\bsonars?\b|\blidar\b|electro[- ]optical|infrared (sensor|camera|imag|search)|\bEO/IR\b|signals intelligence|\bSIGINT\b|electronic warfare|jamming|\bISR\b|surveillance and reconnaissance|signature (management|reduction|control)|stealth|low[- ]observable|radar[- ]absorb|camouflage|adaptive optics|sensor fusion|distributed aperture|\bCBRN\b'
+    exclude: 'prevent\w* (the )?jamming|jamming of (the )?(paper|feed|loader|mechanism|balls?|ammunition|projectiles?|rounds?)|(paper|feed|loader|mechanism|magazine)s? (from )?jamming|(GPS|GNSS|navigation) jamming'
+
+  - key: space
+    name: Space technologies
+    group: enabling
+    cpc: [B64G, H04B7/185, H04B7/19]
+    text: '\bsatellites?\b|spacecraft|space vehicle|launch vehicle|\bspace[- ]based\b|low earth orbit|\bLEO\b|geosynchronous|space launch|on[- ]orbit|in[- ]orbit|cislunar|reusable launch|in[- ]space (assembly|manufactur|servicing)|orbital (transfer|debris)'
+    exclude: 'office space|space heater|crawl space|parking space|living space|work ?space|airspace|satellite (fire station|office|campus|clinic|pharmacy|location|facilit|dining|motor pool)'
+
+# National-security missions named by the 2025 NSS and the NSSTS (Pillar 1 and Appendix B): what the technology
+# is for. Same rule types; a mission can instead point at an area (`area:`) when the two are the same thing.
+missions:
+  # Battlefield dominance and power projection: the three NSS priority areas, then the other critical areas.
+  - {key: undersea, name: Undersea, group: battlefield_priority,
+     cpc: [B63G8, F42B19, B63G7],
+     text: 'undersea|underwater (vehicle|warfare|drone|sensor|acoustic|communication|weapon)|\bsubmarines?\b|anti[- ]submarine|\bASW\b|torpedo|\bsonars?\b|\bUUVs?\b|seabed (warfare|sensor)|sonobuoy|unmanned undersea|Virginia[- ]class|Columbia[- ]class',
+     exclude: 'submarine (cable|sandwich)'}
+  - {key: space, name: Space, group: battlefield_priority, area: space}
+  - {key: ai_autonomy, name: AI and autonomy, group: battlefield_priority, area: ai_autonomy}
+  - {key: air, name: Air superiority, group: battlefield,
+     text: 'air superiority|fighter (aircraft|jet)|\bstealth (aircraft|fighter|bomber|technolog)|low[- ]observable (aircraft|platform)|\b(strategic|stealth|long[- ]range|heavy) bomber|\bB-(1B?|2|21|52)\b|air[- ]to[- ]air (missile|combat|engagement|refuel)|counter[- ]air|anti[- ]air(craft)? (missile|weapon|defen)|aircraft survivability|sixth[- ]generation|\bF-47\b|\bNGAD\b|\bF-35\b|\bF-22\b|\bB-21\b|collaborative combat aircraft|electronic attack'}
+  - {key: long_range_strike, name: Long-range strike, group: battlefield,
+     text: 'long[- ]range (strike|fires|precision|missile|anti[- ]ship)|cruise missile|hypersonic (strike|weapon|missile|attack)|precision strike|\bLRASM\b|\bJASSM\b|\bPrSM\b|tomahawk (missile|cruise|land[- ]attack|weapon)|conventional prompt strike|stand[- ]?off (weapon|munition|missile)|\bARRW\b|\bLRHW\b'}
+  - {key: c5isr, name: C5ISR, group: battlefield,
+     text: 'command and control|\bC2 (system|node|network|capabilit|software|architecture)|\bC4ISR\b|\bC5ISR\b|\bC4I\b|\bJADC2\b|\bCJADC2\b|battle management|intelligence,? surveillance,? and reconnaissance|\bISR (aircraft|platform|sensor|mission|capabilit)|common operating picture|tactical (data link|network)|link[- ]16|kill chain',
+     exclude: '\bC\d+ ?- ?C\d+\b|\bC2[- ](position|carbon|atom|symmetr\w*|domain|alkyl)'}
+  # Homeland defense: deny adversaries strategic advantage.
+  - {key: missile_defense, name: Missile defense (Golden Dome), group: homeland,
+     text: 'missile defen[cs]e|golden dome|interceptor (missile|vehicle)|missile interceptor|kill vehicle|ballistic missile|\bTHAAD\b|\bPatriot (missile|system|battery)|\bPAC-3\b|\bSM-3\b|\bSM-6\b|ground[- ]based midcourse|next generation interceptor|space[- ]based interceptor|hypersonic (defen|tracking)|\bHBTSS\b|missile (warning|tracking)|early warning radar|anti[- ]ballistic missile|\bIAMD\b|integrated air and missile'}
+  - {key: nuclear_deterrence, name: Nuclear deterrence, group: homeland,
+     text: 'nuclear (deterren|command|weapon|triad|modernization|enterprise)|\bICBMs?\b|Sentinel (ICBM|program|weapon system)|\bLGM-35\b|Columbia[- ]class|\bB-21\b|\bNC3\b|strategic (deterren|weapons? system)|re-?entry (vehicle|body)|\bW93\b|\bW87\b|Trident (missile|II|D5|submarine)'}
+  - {key: border, name: Border security, group: homeland,
+     text: 'border (security|surveillance|patrol|wall|barrier)|counter[- ]?narcotic|cartel|maritime interdiction|ports? of entry|autonomous surveillance tower|southern border|counter[- ]?drug'}
+  - {key: cyber_defense, name: Cyber defense, group: homeland, area: cyber}
+  - {key: biodefense, name: Biodefense, group: homeland,
+     text: 'biodefen[cs]e|biological (weapon|threat|agent|warfare|defen)|\bCBRN\b|chemical,? biological|pathogen detection|medical countermeasure|biosurveillance|biothreat|chemical and biological defen'}
+  # The NSS "defense industrial base" priority: low-cost systems at scale against cheap drones and missiles.
+  - {key: low_cost_mass, name: Counter-drone and low-cost mass, group: industrial_base,
+     text: 'counter[- ](UAS|UAV|drone|small unmanned|sUAS)|\bC-UAS\b|anti[- ]drone|drone (defen[cs]e|interception|interceptor|mitigation)|detect(ing|ion of)? (hostile|unauthori[sz]ed|rogue|small) (drones|UAS|UAVs)|loitering munition|attritable|one[- ]way attack|low[- ]cost (interceptor|munition|cruise missile|drone|missile)|swarm(s|ing)? of (drones|UAVs|UASs?|unmanned)|(drone|UAV|UAS|unmanned( aerial)?( vehicle)?) swarm|replicator (initiative|program)'}
+
+# Mission/platform domains: what the technology is built into. Contracts get these from their existing
+# category (the contract classifier, config/classification_rules.yaml); patents from CPC.
+domains:
+  - key: aircraft
+    name: Aircraft
+    cpc: [B64C, B64D, B64F, B64U, F02C, F02K]
+    contract_categories: [Aircraft and Aviation]
+  - key: naval
+    name: Ships and submarines
+    cpc: [B63]
+    contract_categories: [Naval Systems and Shipbuilding]
+  - key: ground
+    name: Ground vehicles
+    cpc: [B62D, F41H7, B60]
+    contract_categories: [Ground Vehicles]
+  - key: weapons
+    name: Weapons, missiles and munitions
+    cpc: [F41, F42, C06B, C06C, C06D]
+    contract_categories: [Missiles and Weapons, Ammunition and Explosives]
+  - key: space
+    name: Space systems
+    cpc: [B64G]
+    contract_categories: [Space and Satellites]
+
+# R&D stage of a contract, read from its USAspending Product/Service Code DESCRIPTION (first matching rule wins).
+# PSC R&D codes changed format in FY2021 (new: 4th digit 1 basic / 2 applied / 3 experimental development /
+# 4 administrative / 5 facilities; old: 1 basic ... 4 engineering development, 5 operational systems), so the digit
+# is not comparable across years but the description wording is. Stages follow the OECD Frascati split.
+rd_stages:
+  - {stage: Basic research, pattern: 'BASIC RESEARCH'}
+  - {stage: Applied research, pattern: 'APPLIED RESEARCH|EXPLORATORY DEVELOPMENT'}
+  - {stage: Experimental development, pattern: 'EXPERIMENTAL DEVELOPMENT|ADVANCED DEVELOPMENT|ENGINEERING DEVELOPMENT|OPERATIONAL SYSTEMS? DEVELOPMENT|DEMONSTRATION'}
+  - {stage: Commercialization, pattern: 'COMMERCIALI'}
+  - {stage: R&D support and facilities, pattern: 'ADMINISTRATIVE|MANAGEMENT|SUPPORT|FACILITIES|MAJ(OR)? EQUIP'}

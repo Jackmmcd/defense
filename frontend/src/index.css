@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/* Design tokens. Chart colors use the validated reference palette (dataviz skill):
+   categorical slots in fixed order, a single-hue sequential blue, neutral surfaces. */
+:root {
+  /* Cool slate neutrals (Blueprint-style), sharp and low-chroma; blue is the only UI accent. */
+  --page: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #edeff2;
+  --ink: #1c2127;
+  --ink-2: #404854;
+  --muted: #5f6b7c;
+  --grid: #e5e8eb;
+  --axis: #c5cbd3;
+  --border: #dce0e5;
+  --accent: #2d72d2;
+  --accent-ink: #215db0;
+  --bar: #111418; --bar-ink: #f6f7f9; --bar-muted: #8f99a8; --bar-line: #2f343c;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+  --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+  --other: #abb3bf;
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+  --good-ink: #006300; --warn-bg: #fff4dc; --crit-bg: #fde8e8; --info-bg: #e8f1fc;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #111418; --surface: #1c2127; --surface-2: #252a31; --ink: #f6f7f9; --ink-2: #abb3bf;
+    --muted: #8f99a8; --grid: #2f343c; --axis: #404854; --border: #2f343c; --accent: #4c90f0; --accent-ink: #8abbff;
+    --bar: #0b0d10;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767;
+    --other: #5f6b7c; --good-ink: #0ca30c; --warn-bg: #3a2e10; --crit-bg: #3b1d20; --info-bg: #17263a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #111418; --surface: #1c2127; --surface-2: #252a31; --ink: #f6f7f9; --ink-2: #abb3bf;
+  --muted: #8f99a8; --grid: #2f343c; --axis: #404854; --border: #2f343c; --accent: #4c90f0; --accent-ink: #8abbff;
+  --bar: #0b0d10;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767;
+  --other: #5f6b7c; --good-ink: #0ca30c; --warn-bg: #3a2e10; --crit-bg: #3b1d20; --info-bg: #17263a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-warn-bg: var(--warn-bg);
+  --color-crit-bg: var(--crit-bg);
+  --color-info-bg: var(--info-bg);
+  --color-bar: var(--bar);
+  --color-bar-ink: var(--bar-ink);
+  --color-bar-muted: var(--bar-muted);
+  --color-bar-line: var(--bar-line);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  /* Hard-edged panels: every rounded-* utility collapses to a 2-3px corner. */
+  --radius-sm: 1px;
+  --radius: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+}
+
+html, body { background: var(--page); color: var(--ink); }
+body { font-family: var(--font-sans); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.tabular { font-variant-numeric: tabular-nums; }
+mark.evidence { background: color-mix(in oklab, var(--accent) 22%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
+mark.evidence-active { background: color-mix(in oklab, var(--s4) 45%, transparent); }
+
+/* Mono, letter-spaced micro-labels: section codes, eyebrows, table headers. */
+.eyebrow { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.eyebrow-accent { color: var(--accent-ink); }
+::selection { background: color-mix(in oklab, var(--accent) 35%, transparent); }

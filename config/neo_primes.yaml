@@ -1,0 +1,60 @@
+# Neo-primes: venture-backed defense-technology companies (founded 2000 or later) that win DoD prime awards.
+# A working list for comparison, not an official category. Edit freely; the analysis re-reads this file.
+#
+# ueis: SAM.gov Unique Entity IDs (from FPDS Other Transaction records and USAspending matches in this database).
+#       USAspending and FPDS rows are attributed by UEI, so name look-alikes ("Shield Technologies") are excluded.
+# names: regex on company names, used only for DoD daily announcements (which carry names, not UEIs).
+# scaled: already large primes in their own right; shown, but also reported separately so they do not swamp
+#         the newer firms.
+version: 2026.1
+segments:
+  autonomy: Autonomy, drones and weapons
+  software: Software, data and AI
+  space: Space and launch
+  aero: Aerospace and advanced manufacturing
+
+companies:
+  - {key: anduril, name: Anduril, segment: autonomy, ueis: [KC3CH2MSK7Q3, JA9NV8H3L2T9], names: 'anduril'}
+  - {key: shield_ai, name: Shield AI, segment: autonomy, ueis: [DVEJNK717BB6], names: '^shield ai|ai shield inc'}
+  - {key: saronic, name: Saronic, segment: autonomy, ueis: [JZ14WLJDYM71], names: 'saronic'}
+  - {key: epirus, name: Epirus, segment: autonomy, ueis: [JJKVLHAMFJT9], names: 'epirus'}
+  - {key: castelion, name: Castelion, segment: autonomy, ueis: [U56KN6TRS3K1], names: 'castelion'}
+  - {key: skydio, name: Skydio, segment: autonomy, ueis: [LTBJCLHYL5S9], names: 'skydio'}
+  - {key: neros, name: Neros, segment: autonomy, ueis: [JC6XP8B7EC51], names: '^neros'}
+  - {key: mach, name: Mach Industries, segment: autonomy, ueis: [UHCYMJ8DJ9H3], names: 'mach industries'}
+  - {key: firestorm, name: Firestorm Labs, segment: autonomy, ueis: [K9LTUS568AD7], names: 'firestorm labs'}
+  - {key: overland, name: Overland AI, segment: autonomy, ueis: [KXTMCWJ99EG6], names: 'overland ai'}
+  - {key: saildrone, name: Saildrone, segment: autonomy, ueis: [DR4UE3MCD3K7], names: 'saildrone'}
+  - {key: teal, name: Teal Drones (Red Cat), segment: autonomy, ueis: [P22FX2MVJZL1], names: 'teal drones|red cat'}
+  - {key: forterra, name: Forterra (Robotic Research), segment: autonomy, ueis: [VNUQN3KJKPV4], names: 'forterra|robotic research'}
+  - {key: palantir, name: Palantir, segment: software, scaled: true, ueis: [FSY4LVSBGWB7, HNN4F9JZWDY8], names: 'palantir'}
+  - {key: scale_ai, name: Scale AI, segment: software, ueis: [DHU2LMKSDQD9], names: 'scale ai'}
+  - {key: applied_intuition, name: Applied Intuition, segment: software, ueis: [H7TTMDDHPN23, SMM7VQCC87V3], names: 'applied intuition'}
+  - {key: vannevar, name: Vannevar Labs, segment: software, ueis: [DTMHJS23G4V7], names: 'vannevar'}
+  - {key: rebellion, name: Rebellion Defense, segment: software, ueis: [KV99RGJA8NK3], names: 'rebellion defense'}
+  - {key: govini, name: Govini, segment: software, ueis: [C92MYZJBLR97], names: 'govini|poplicus'}
+  - {key: second_front, name: Second Front Systems, segment: software, ueis: [EXHQM7EHY6Z4], names: 'second front'}
+  - {key: istari, name: Istari, segment: software, ueis: [R6JJDQ8NLMC6], names: 'istari'}
+  - {key: picogrid, name: Picogrid, segment: software, ueis: [EWN9HP5F45G3], names: 'picogrid'}
+  - {key: spacex, name: SpaceX, segment: space, scaled: true, ueis: [C6M7C2FLKER5], names: 'space exploration tech|spacex'}
+  - {key: rocket_lab, name: Rocket Lab, segment: space, ueis: [EUXNBKLC23G1, D7NNHSFREAL3], names: 'rocket lab'}
+  - {key: relativity, name: Relativity Space, segment: space, ueis: [PK4MD7YUCTF2, PL65BQBBZXN3], names: 'relativity (space|federal)'}
+  - {key: true_anomaly, name: True Anomaly, segment: space, ueis: [UJ6GX54JLLA8], names: 'true anomaly'}
+  - {key: impulse, name: Impulse Space, segment: space, ueis: [FGQ7CARRFFA2], names: 'impulse space'}
+  - {key: varda, name: Varda Space, segment: space, ueis: [J3R2KNLS7GE4], names: 'varda space'}
+  - {key: hawkeye360, name: HawkEye 360, segment: space, ueis: [JLY9AVEBL6F8], names: 'hawkeye 360'}
+  - {key: xbow, name: X-Bow Systems, segment: space, ueis: [MD76AJXHCMQ5], names: 'x-bow'}
+  - {key: ursa_major, name: Ursa Major, segment: space, ueis: [N7GDJHB2VBU4], names: 'ursa major'}
+  - {key: hermeus, name: Hermeus, segment: aero, ueis: [Y3D9D7QN2LP3], names: 'hermeus'}
+  - {key: hadrian, name: Hadrian, segment: aero, ueis: [G2G9S5DZJGP7], names: 'hadrian automation'}
+  - {key: joby, name: Joby Aviation, segment: aero, ueis: [DK9ED3J8KP66], names: 'joby'}
+  - {key: archer, name: Archer Aviation, segment: aero, ueis: [HFBUFLSCBYL9], names: 'archer aviation'}
+
+# Benchmark: the five largest traditional primes. USAspending recipient-name search (covers their subsidiaries that
+# carry the parent name); totals are for comparison of scale and growth, not exact corporate consolidation.
+benchmark:
+  - {key: lockheed, name: Lockheed Martin, search: [LOCKHEED MARTIN]}
+  - {key: rtx, name: RTX (Raytheon), search: [RAYTHEON]}
+  - {key: general_dynamics, name: General Dynamics, search: [GENERAL DYNAMICS]}
+  - {key: boeing, name: Boeing, search: [BOEING]}
+  - {key: northrop, name: Northrop Grumman, search: [NORTHROP GRUMMAN]}

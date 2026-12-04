@@ -1,0 +1,139 @@
+# Specific technologies for the Companies-tab technology search (backend/tech/specifics.py).
+#
+# Each entry is matched (case-insensitive Python regex) against:
+#   - DoD contract announcements: the award's description and program name
+#   - defense-core published patent applications: title + abstract
+# One award or patent can match several technologies. Rules are deliberately narrow (specific phrases, not
+# single generic words) so that a match is about the technology, not a passing mention. Edit freely; run
+#   .venv\Scripts\python -m backend.tech.specifics
+# to recompute storage/tech/specifics.json.
+version: 2026.1
+
+technologies:
+  # --- autonomy and uncrewed systems
+  - {key: counter_uas, name: Counter-drone (C-UAS), area: directed_energy, syn: "counter-UAS, drone defeat, anti-drone",
+     rx: 'counter[- ]?(s?uas|uav|unmanned|drone|small unmanned)|\bc-s?uas\b|\bc-uxs\b|drone (defeat|mitigation|interdiction)|anti-drone|(defeat|neutraliz\w*|intercept\w*|disabl\w*) (of )?(an? )?(unmanned aerial|drones?\b|uavs?\b|uas\b)'}
+  - {key: loitering_munitions, name: Loitering munitions, area: ai_autonomy, syn: "kamikaze drone, one-way attack drone, Switchblade",
+     rx: 'loitering munition|one[- ]way attack (drone|uas|unmanned)|\bswitchblade\b|\bloiter(ing)? (weapon|missile)'}
+  - {key: drone_swarms, name: Drone swarms, area: ai_autonomy, syn: "swarming, collaborative autonomy, multi-vehicle",
+     rx: '\bswarm(s|ing)?\b.{0,40}(drone|unmanned|uav|uas|vehicle|robot|munition)|(drone|unmanned|uav|uas|vehicle|robot|munition)s?.{0,40}\bswarm|collaborative autonomy'}
+  - {key: cca, name: Collaborative combat aircraft, area: ai_autonomy, syn: "CCA, loyal wingman, autonomous fighter",
+     rx: 'collaborative combat aircraft|\bcca\b.{0,30}(aircraft|increment|program)|loyal wingman|autonomous (fighter|combat aircraft)|uncrewed combat aircraft|unmanned combat (air|aerial) vehicle'}
+  - {key: small_uas, name: Small drones (sUAS), area: ai_autonomy, syn: "small unmanned aircraft, quadcopter, VTOL drone",
+     rx: 'small unmanned (aircraft|aerial)|\bs-?uas\b|quad-?copter|multi-?rotor|short range reconnaissance|vtol (uas|uav|unmanned|drone)'}
+  - {key: uuv, name: Uncrewed underwater vehicles, area: ai_autonomy, syn: "UUV, AUV, autonomous submarine, Orca",
+     rx: 'unmanned undersea|unmanned underwater|uncrewed (undersea|underwater)|autonomous underwater vehicle|\b[ul]uuv\b|\bxluuv\b|\bauvs?\b'}
+  - {key: usv, name: Uncrewed surface vessels, area: ai_autonomy, syn: "USV, drone boat, autonomous ship",
+     rx: 'unmanned surface (vessel|vehicle)|uncrewed surface|autonomous (surface )?(vessel|ship|boat)|\b[ml]?usvs?\b|drone boat'}
+  - {key: ugv, name: Ground robots (UGV), area: ai_autonomy, syn: "unmanned ground vehicle, robotic combat vehicle, EOD robot",
+     rx: 'unmanned ground vehicle|\bugvs?\b|robotic combat vehicle|\brcv\b|(explosive ordnance disposal|eod) robot|legged robot|robotic mule'}
+  - {key: autonomy_software, name: Autonomy software, area: ai_autonomy, syn: "autonomous navigation, vehicle autonomy, path planning",
+     rx: 'autonomous (navigation|operation|control|flight|vehicle|driving|mission)|autonomy (software|kit|stack|system)|path planning|obstacle avoidance'}
+
+  # --- AI, data and software
+  - {key: computer_vision, name: Computer vision & target recognition, area: ai_autonomy, syn: "ATR, object detection, image recognition",
+     rx: 'computer vision|automatic target recognition|aided target recognition|\batr\b|object (detection|recognition|classification)|image (recognition|classification)|project maven|maven smart system'}
+  - {key: machine_learning, name: Machine learning, area: ai_autonomy, syn: "AI, neural networks, deep learning, LLM",
+     rx: 'machine learning|deep learning|neural network|artificial intelligence|\bai[/ -](enabled|based|driven|ml)\b|large language model|\bllms?\b|generative ai|reinforcement learning'}
+  - {key: c2_jadc2, name: Command & control (JADC2), area: comms, syn: "CJADC2, battle management, mission command, ABMS",
+     rx: 'jadc2|joint all[- ]domain|\babms\b|advanced battle management|battle management (system|software|command)|mission command (system|software)|\bc2\b.{0,20}(software|node)'}
+  - {key: cloud_enterprise, name: Cloud computing, area: computing, syn: "JWCC, enterprise cloud, cloud services",
+     rx: '\bcloud\b.{0,25}(computing|services|hosting|migration|environment|capabilit|infrastructure)|\bjwcc\b|software[- ]as[- ]a[- ]service|\bsaas\b|platform[- ]as[- ]a[- ]service'}
+  - {key: digital_engineering, name: Digital engineering & twins, area: manufacturing, syn: "digital twin, model-based systems engineering, MBSE",
+     rx: 'digital twin|digital engineering|model[- ]based systems engineering|\bmbse\b|digital thread'}
+  - {key: zero_trust, name: Cybersecurity & zero trust, area: cyber, syn: "cyber defense, intrusion detection, malware",
+     rx: 'zero trust|cyber ?security|cyber (defense|protection|operations|range|resilien\w*)|intrusion detection|malware|network security|cyber attack'}
+  - {key: post_quantum, name: Encryption & post-quantum crypto, area: cyber, syn: "cryptography, crypto modernization, PQC",
+     rx: 'post[- ]quantum|quantum[- ](resistant|safe)|cryptograph\w*|encrypt\w*|crypto(graphic)? moderni[sz]ation'}
+
+  # --- space
+  - {key: leo_constellations, name: LEO satellite constellations, area: space, syn: "proliferated LEO, PWSA, Starshield, transport layer",
+     rx: 'low earth orbit|\bleo\b|proliferated|pwsa|transport layer|tracking layer|starshield|starlink|satellite constellation|constellation of satellites'}
+  - {key: missile_warning, name: Space missile warning & tracking, area: space, syn: "OPIR, missile tracking satellites, SBIRS",
+     rx: 'missile (warning|tracking)|next[- ]gen(eration)? opir|\bopir\b|\bsbirs\b|overhead persistent infrared|hypersonic.{0,20}tracking'}
+  - {key: space_launch, name: Space launch, area: space, syn: "launch vehicles, rockets, NSSL, responsive launch",
+     rx: 'launch (vehicle|service|system)s?|national security space launch|\bnssl\b|responsive launch|tactically responsive|rocket launch|orbital launch'}
+  - {key: space_domain_awareness, name: Space domain awareness, area: space, syn: "space situational awareness, SDA, satellite tracking",
+     rx: 'space (domain|situational) awareness|space surveillance|deep space advanced radar|\bdarc\b|satellite tracking|orbit determination'}
+  - {key: satcom, name: Satellite communications, area: space, syn: "SATCOM, MUOS, protected satcom, terminals",
+     rx: 'satellite communication|\bsatcom\b|\bmuos\b|protected tactical|wideband global|\bwgs\b|satellite terminal|satellite (link|network)'}
+  - {key: spacecraft_buses, name: Satellites & spacecraft, area: space, syn: "satellite bus, smallsat, cubesat",
+     rx: 'satellite bus|spacecraft bus|small ?sats?\b|cube ?sats?\b|microsatellite|spacecraft (propulsion|structure|design)'}
+
+  # --- weapons
+  - {key: hypersonic_weapons, name: Hypersonic weapons, area: hypersonics, syn: "glide body, LRHW, CPS, ARRW, HACM",
+     rx: 'hypersonic|glide (body|vehicle)|\blrhw\b|conventional prompt strike|\barrw\b|\bhacm\b|boost[- ]glide'}
+  - {key: scramjet, name: Scramjet & air-breathing propulsion, area: hypersonics, syn: "ramjet, dual-mode ramjet, combined cycle",
+     rx: 'scramjet|ramjet|supersonic combustion|combined[- ]cycle|air[- ]breathing (propulsion|engine|hypersonic)|rotating detonation|detonation engine'}
+  - {key: solid_rocket_motors, name: Solid rocket motors, area: hypersonics, syn: "SRM, propellant, rocket motor",
+     rx: 'solid rocket motor|rocket motor|\bsrms?\b|solid propellant|composite propellant|motor case'}
+  - {key: missile_defense, name: Missile defense interceptors, area: hypersonics, syn: "interceptor, Golden Dome, GPI, NGI, THAAD, Patriot",
+     rx: 'interceptor|missile defen[cs]e|golden dome|glide phase|next generation interceptor|\bngi\b|\bthaad\b|\bpac-3\b|\bsm-[36]\b|\bgmd\b|ground[- ]based midcourse|aegis ballistic'}
+  - {key: long_range_fires, name: Long-range strike missiles, area: hypersonics, syn: "PrSM, JASSM, LRASM, Tomahawk, cruise missile",
+     rx: '\bprsm\b|precision strike missile|\bjassm\b|\blrasm\b|tomahawk|cruise missile|long[- ]range (strike|fires|anti-ship)|\bmst\b|maritime strike'}
+  - {key: energetics, name: Energetics & munitions, area: manufacturing, syn: "explosives, propellants, warheads, artillery shells",
+     rx: 'energetic material|\bexplosives?\b|warhead|\b155 ?mm\b|artillery (shell|round|projectile)|insensitive munition|\btnt\b|\brdx\b|\bhmx\b|munitions? (production|manufactur)'}
+  - {key: high_energy_laser, name: High-energy lasers, area: directed_energy, syn: "laser weapon, HEL, DE M-SHORAD",
+     rx: 'high[- ]energy laser|laser weapon|\bhel\b|directed energy.{0,30}laser|laser.{0,30}directed energy|fiber laser.{0,40}(power|weapon)|laser (dazzler|countermeasure)'}
+  - {key: high_power_microwave, name: High-power microwave, area: directed_energy, syn: "HPM, electromagnetic pulse, Epirus Leonidas",
+     rx: 'high[- ]power(ed)? microwave|\bhpm\b|electromagnetic pulse|\bemp\b weapon|leonidas|\bthor\b.{0,20}(microwave|counter)|radio frequency directed energy'}
+
+  # --- sensing, EW, PNT
+  - {key: radar_aesa, name: Radar (AESA), area: sensing, syn: "active electronically scanned array, phased array radar, LTAMDS",
+     rx: '\baesa\b|active electronically scanned|phased[- ]array|\bradars?\b|\bltamds\b|\bspy-6\b|\bsar\b imaging|synthetic aperture radar'}
+  - {key: electronic_warfare, name: Electronic warfare & jamming, area: sensing, syn: "EW, jammer, SIGINT, electronic attack",
+     rx: 'electronic warfare|electronic attack|\bjamm(er|ing)\b|signals intelligence|\bsigint\b|electronic support measures|spectrum (warfare|dominance)|radio frequency countermeasure|next generation jammer'}
+  - {key: infrared_eo, name: Infrared & electro-optical sensors, area: sensing, syn: "EO/IR, thermal imaging, IRST, seekers",
+     rx: 'infrared (sensor|search|imag|detector|seeker|focal plane)|\beo/ir\b|electro[- ]optical|thermal (imag|camera|sight)|focal plane array|\birst\b|seeker'}
+  - {key: night_vision_ar, name: Night vision & soldier AR, area: sensing, syn: "IVAS, SBMC, augmented reality goggles, ENVG",
+     rx: 'night vision|\bivas\b|\bsbmc\b|soldier borne mission command|augmented reality|mixed reality|head[- ]mounted display|\benvg\b|image intensif'}
+  - {key: sonar_asw, name: Sonar & anti-submarine warfare, area: sensing, syn: "ASW, sonobuoy, hydrophone, towed array",
+     rx: '\bsonars?\b|anti[- ]submarine|\basw\b|sonobuoy|hydrophone|towed array|acoustic (array|detection|sensor)'}
+  - {key: lidar, name: Lidar, area: sensing, syn: "laser radar, 3D imaging lidar",
+     rx: '\blidar\b|\bladar\b|laser radar|light detection and ranging'}
+  - {key: alt_pnt, name: GPS alternatives (alt-PNT), area: pnt, syn: "assured PNT, GPS-denied navigation, M-code",
+     rx: 'gps[- ]denied|alternative (pnt|navigation)|assured (pnt|positioning)|\bm-code\b|anti[- ]jam (gps|navigation)|celestial navigation|magnetic (anomaly )?navigation|vision[- ]aided navigation|\bpnt\b'}
+  - {key: inertial_nav, name: Inertial navigation, area: pnt, syn: "gyroscopes, accelerometers, IMU, INS",
+     rx: 'inertial (navigation|measurement|sensor)|\bimus?\b|\bins\b.{0,10}(gps|navigation)|gyroscope|accelerometer|ring laser gyro|fiber optic gyro'}
+
+  # --- quantum, microelectronics, computing
+  - {key: quantum_sensing, name: Quantum sensing & clocks, area: quantum, syn: "atomic clock, quantum magnetometer, cold atoms",
+     rx: 'quantum (sensor|sensing|magnetometer|gravimeter|navigation|inertial)|atomic (clock|interferometer)|cold atom|optical clock|nitrogen[- ]vacancy|rydberg'}
+  - {key: quantum_computing, name: Quantum computing & networks, area: quantum, syn: "qubits, quantum networking, quantum key distribution",
+     rx: 'quantum (computing|computer|processor|network|communication|key distribution|information)|qubits?|\bqkd\b|quantum entangle'}
+  - {key: gan_rf, name: GaN & RF semiconductors, area: microelectronics, syn: "gallium nitride, compound semiconductor, MMIC",
+     rx: 'gallium nitride|\bgan\b|\bmmic\b|compound semiconductor|silicon carbide|\bsic\b (device|power|mosfet)|gallium arsenide|indium phosphide'}
+  - {key: rad_hard, name: Rad-hard & trusted microelectronics, area: microelectronics, syn: "radiation hardened, trusted foundry, secure chips",
+     rx: 'radiation[- ]hard|rad[- ]hard|trusted (foundry|microelectronics)|secure (microelectronics|chip)|hardware assurance|counterfeit (part|electronic)|anti[- ]tamper'}
+  - {key: chips_packaging, name: Chips & advanced packaging, area: microelectronics, syn: "FPGA, ASIC, chiplets, heterogeneous integration",
+     rx: '\bfpgas?\b|\basics?\b|chiplets?|heterogeneous integration|advanced packaging|system[- ]on[- ]chip|integrated circuit fabrication|semiconductor (fabrication|manufactur)'}
+  - {key: edge_computing, name: Edge & high-performance computing, area: computing, syn: "HPC, supercomputing, edge AI, neuromorphic",
+     rx: 'edge computing|tactical edge|high[- ]performance computing|\bhpc\b|supercomput|neuromorphic|edge (ai|processing|device)'}
+
+  # --- comms
+  - {key: tactical_networks, name: Tactical networks & radios, area: comms, syn: "mesh networking, MANET, datalinks, Link 16",
+     rx: 'tactical (network|radio|data ?link|communication)|mesh network|\bmanet\b|link[- ]16|data ?link|software[- ]defined radio'}
+  - {key: five_g, name: 5G & spectrum sharing, area: comms, syn: "5G, dynamic spectrum, Open RAN",
+     rx: '\b5g\b|\b6g\b|spectrum sharing|dynamic spectrum|open ran|\boran\b'}
+  - {key: optical_comms, name: Laser / optical communications, area: comms, syn: "free-space optical, laser crosslinks, optical terminals",
+     rx: 'free[- ]space optical|laser communication|optical (communication|terminal|crosslink|inter-?satellite)|laser cross-?link|\blasercom\b'}
+
+  # --- manufacturing, materials, energy, bio
+  - {key: additive_mfg, name: Additive manufacturing (3D printing), area: manufacturing, syn: "3D printing, metal printing",
+     rx: 'additive(ly)? manufactur|3[- ]?d print|three[- ]dimensional print|direct metal laser|powder bed fusion|cold spray'}
+  - {key: thermal_protection, name: Thermal protection & high-temp materials, area: manufacturing, syn: "ceramic matrix composites, CMC, ablatives, carbon-carbon",
+     rx: 'thermal protection|ceramic matrix composite|\bcmcs?\b|carbon[- ]carbon|ablat(ive|ion)|ultra[- ]high temperature (ceramic|material)'}
+  - {key: rare_earths, name: Critical minerals & magnets, area: manufacturing, syn: "rare earth elements, permanent magnets, gallium, germanium",
+     rx: 'rare earth|permanent magnet|critical mineral|\bndfeb\b|samarium|germanium|antimony|tungsten (supply|production)'}
+  - {key: batteries, name: Batteries & energy storage, area: manufacturing, syn: "lithium-ion, solid-state battery, microgrids",
+     rx: 'batter(y|ies)|lithium[- ]ion|energy storage|solid[- ]state electrolyte|microgrid|fuel cell'}
+  - {key: microreactors, name: Nuclear microreactors, area: nuclear, syn: "small modular reactor, Project Pele, space nuclear",
+     rx: 'micro-?reactor|small modular reactor|\bsmr\b|project pele|nuclear (power|reactor|propulsion|thermal propulsion)|radioisotope'}
+  - {key: hybrid_electric, name: Hybrid-electric propulsion, area: manufacturing, syn: "electric vehicles, tactical EV, electric aircraft",
+     rx: 'hybrid[- ]electric|electric (propulsion|drive|vehicle|aircraft)|electrified (vehicle|powertrain)|\bevtol\b'}
+  - {key: biomanufacturing, name: Biomanufacturing & synthetic biology, area: biotech, syn: "bioindustrial, engineered organisms",
+     rx: 'biomanufactur|synthetic biology|bio-?industrial|engineered (organism|microbe|cell)|biofoundr'}
+  - {key: medical_countermeasures, name: Medical countermeasures & vaccines, area: biotech, syn: "vaccines, antibodies, biodefense, CBRN medical",
+     rx: 'vaccine|monoclonal antibod|medical countermeasure|biodefense|chemical[, ]+biological|\bcbrn\b|pathogen detection|biological (agent|threat) detection'}
+  - {key: exoskeleton_soldier, name: Soldier wearables & exoskeletons, area: biotech, syn: "exosuit, body armor, human performance",
+     rx: 'exoskeleton|exosuit|body armor|human performance|wearable (sensor|device|system)|soldier (power|load)'}

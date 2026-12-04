@@ -1,0 +1,64 @@
+# --- Secrets -----------------------------------------------------------------
+# Real keys live only in .env (USPTO_API_KEY, ANTHROPIC_API_KEY, DATABASE_URL).
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+
+# --- Local runtimes and dependencies -------------------------------------------
+.venv/
+venv/
+# portable PostgreSQL binaries + cluster data (scripts/postgres.ps1)
+.postgres/
+frontend/node_modules/
+node_modules/
+*.egg-info/
+
+# --- Caches, build output, temp ----------------------------------------------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+frontend/dist/
+*.tsbuildinfo
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# --- Logs --------------------------------------------------------------------
+*.log
+storage/logs/
+
+# --- Data: downloaded sources, database dumps, exports ------------------------
+# Rebuildable with the pipeline commands in README.md (crawl, patents-download,
+# patents-bulk, ...). Not for GitHub: large, and some are raw third-party pages.
+storage/html/*
+!storage/html/.gitkeep
+storage/exports/*
+!storage/exports/.gitkeep
+storage/backups/
+storage/patents/
+# cached archive pages for backend/audit/inventory.py
+storage/audit/snapshots/
+*.dump
+*.sql.gz
+*.zip
+*.parquet
+
+# --- Generated static site (scripts/export_static.py, ~1.1 GB) ----------------
+storage/static_snapshot/
+
+# Kept on purpose: storage/research/report.json and storage/tech/specifics.json are
+# small snapshots the API serves directly, so the app works without a full rebuild.

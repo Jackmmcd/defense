@@ -1,0 +1,81 @@
+# Dated, sourced corporate events (backend/industrial_base/cohorts.py, research.relationships).
+#
+# Only events confirmed by an authoritative source (company press release or SEC filing) are listed. An acquired
+# firm keeps its own identity and cohort before `effective`; from that date its patents and awards also roll up to
+# the acquirer. Analyses can therefore be run by ORIGINAL owner (as printed on the patent / award) or by LATER owner,
+# without attributing a 2018 filing to a 2022 acquirer.
+#
+# acquired_cohort: the cohort the acquired firm belonged to before the acquisition (see company_cohorts.yaml).
+version: 2026.1
+
+acquisitions:
+  - acquirer: CACI
+    acquired: SA Photonics
+    pattern: '\bsa photonics\b'
+    effective: 2021-12-16
+    acquired_cohort: other
+    technology: free-space optical communications, photonics
+    sources: [https://investor.caci.com/2021-12-16-CACI-Completes-Acquisition-of-SA-Photonics]
+  - acquirer: Leidos
+    acquired: Dynetics
+    pattern: '\bdynetics\b'
+    effective: 2020-01-31
+    acquired_cohort: other
+    technology: applied research, hypersonics, directed energy, space
+    sources: [https://www.sec.gov/Archives/edgar/data/1336920/000133692020000009/exhibit991-pressreleas.htm]
+  - acquirer: AeroVironment
+    acquired: BlueHalo
+    pattern: '\bbluehalo\b|\bblue halo\b'
+    effective: 2025-05-01
+    acquired_cohort: other
+    technology: directed energy, counter-UAS, space, cyber
+    sources: [https://www.sec.gov/Archives/edgar/data/1368622/000155837025008838/avav-20250430x10k.htm]
+  - acquirer: nLIGHT
+    acquired: Nutronics
+    pattern: '\bnutronics\b'
+    effective: 2019-11-14
+    acquired_cohort: other
+    technology: coherently combined lasers, beam control for high-energy lasers
+    sources: [https://www.nlight.net/press-releases-content/nlight-expands-offerings-to-directed-energy-market-with-acquisition-of-nutronics-2nnk2]
+  - acquirer: Teledyne
+    acquired: FLIR Systems
+    pattern: '\bflir\b'
+    effective: 2021-05-14
+    acquired_cohort: other
+    technology: thermal imaging, sensors, unmanned systems
+    sources: [https://www.businesswire.com/news/home/20210514005348/en/Teledyne-Completes-Acquisition-of-FLIR]
+  - acquirer: L3Harris
+    acquired: Aerojet Rocketdyne
+    pattern: '\baerojet\b'
+    effective: 2023-07-28
+    acquired_cohort: traditional
+    technology: rocket propulsion, missile motors, hypersonics
+    sources: [https://www.l3harris.com/newsroom/press-release/2023/07/l3harris-completes-aerojet-rocketdyne-acquisition]
+  - acquirer: Northrop Grumman
+    acquired: Orbital ATK
+    pattern: '\borbital atk\b|\borbital sciences\b|\balliant techsystems\b'
+    effective: 2018-06-06
+    acquired_cohort: traditional
+    technology: launch vehicles, solid rocket motors, satellites, munitions
+    sources: [https://www.sec.gov/Archives/edgar/data/0001133421/000113342118000024/noc-form8xk060618.htm]
+  - acquirer: RTX (Raytheon)
+    acquired: Rockwell Collins
+    pattern: '\brockwell collins\b'
+    effective: 2018-11-26
+    acquired_cohort: traditional
+    technology: avionics, communications
+    sources: [https://www.sec.gov/Archives/edgar/data/0000101829/000010182918000046/a8-krockwellacquisition.htm]
+  - acquirer: Boeing
+    acquired: Aurora Flight Sciences
+    pattern: '\baurora flight sciences\b'
+    effective: 2017-11-08
+    acquired_cohort: other
+    technology: autonomous aircraft, unmanned systems
+    sources: [https://boeing.mediaroom.com/2017-11-08-Boeing-Completes-Acquisition-of-Aurora-Flight-Sciences]
+  - acquirer: Boeing
+    acquired: Millennium Space Systems
+    pattern: '\bmillennium space\b'
+    effective: 2018-09-25
+    acquired_cohort: other
+    technology: small satellites
+    sources: [https://boeing.mediaroom.com/2018-09-25-Boeing-Completes-Acquisition-of-Millennium-Space-Systems]
