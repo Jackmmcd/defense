@@ -206,6 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     ipa.add_argument("--steps", nargs="*", default=["awards", "edges", "subawards", "citations"],
                      choices=["awards", "edges", "subawards", "citations"])
     sub.add_parser("ib-citations-load", help="RESEARCH: load PatentsView citations of defense-relevant grants (offline)")
+    sub.add_parser("ib-portfolio", help="RESEARCH: patent portfolios of covered companies (neo-primes vs traditional primes) -> CSV")
     sub.add_parser("ib-report", help="RESEARCH: recompute the research answer snapshot served by /api/research/report")
 
     sub.add_parser("audit-gaps", help="report article-ID and date gaps (no requests)")
@@ -331,6 +332,14 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "ib-procurement":
             from backend.industrial_base.procurement import fetch as ib_fetch
             _print(ib_fetch(first=args.first, scopes=args.scopes))
+        elif args.cmd == "ib-portfolio":
+            from backend.industrial_base.portfolio import portfolio, write_csv
+            from backend.industrial_base.report import SNAPSHOT
+            pf = portfolio(session)
+            _print({"csv": write_csv(pf, SNAPSHOT.parent / "portfolio_companies.csv"),
+                    "cohorts": {k: {x: v[x] for x in ("companies", "companies_patenting", "inventions", "growth_pct",
+                                                      "defense_core_share", "defense_inventions_per_billion")}
+                                for k, v in pf["cohorts"].items()}})
         elif args.cmd == "ib-report":
             from backend.industrial_base.report import save as save_report
             _print(save_report(session))

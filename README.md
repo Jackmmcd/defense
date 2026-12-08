@@ -592,6 +592,22 @@ performing company is not in FPDS), `rejected`. Statistics described as confirme
 only fully confirmed paths. A citation is a reference in the patent literature, not evidence of
 licensing or use.
 
+**Research output: neo-primes vs traditional primes** (`backend/industrial_base/portfolio.py`; Research tab,
+section B; `portfolio` in the report; `storage/research/portfolio_companies.csv`). For every covered company
+(traditional primes in `config/company_cohorts.yaml`, neo-primes and scaled entrants in `config/neo_primes.yaml`), it
+counts **all** US patent filings, granted or only applied for, not just defense-relevant ones. A filing counts if the
+company is any assignee, and the original-owner view applies. Unit: a distinct invention (one application). Each
+company gets: filings by year, early vs late growth, filings per active year (fairer to young firms), grant rate on
+filing years that are mostly examined, defense-core and DoD-funded shares, CPC and critical-technology breadth,
+citations from other organizations per defense-relevant grant, and inventions per $1B of DoD obligations (contracts
++ OTs). Cohorts are compared on pooled totals and on per-company medians. The assignee names matched to each company
+are listed so false matches can be caught. Caveats: applications often name no owner until grant; primes' totals
+include commercial businesses; trade secrets and classified work leave no patent record.
+
+```powershell
+python -m backend.cli ib-portfolio              # just this analysis -> storage/research/portfolio_companies.csv
+```
+
 **Pilot market: directed energy.** Chosen over optical communications because the data has all
 three stages: 623 defense-relevant inventions, about 30 announced directed-energy contracts and
 36 OTs (optical communications had only 8 announcements and 6 OTs). Validation changed the

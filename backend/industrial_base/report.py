@@ -45,6 +45,8 @@ def build(session: Session) -> dict:
     paths = pathways(session)
     from backend.industrial_base.relationships import validation
     val = validation(session)
+    from backend.industrial_base.portfolio import narrative as portfolio_narrative, portfolio
+    pf = portfolio(session)
     rel_counts = dict(session.execute(text("""SELECT evidence_level || ':' || rel_type, count(*) FROM research.relationships
                                               GROUP BY 1""")).all())
     # Each narrative item is {"lead": short takeaway, "text": the full sourced sentence}; "key" holds the headline
@@ -72,6 +74,11 @@ def build(session: Session) -> dict:
     facts.append(item("Primes own few of the inventions.",
                  f"Traditional primes owned {trad_e:.0f}% of defense-core inventions with a known owner in {e[0]}-{e[1]} and "
                  f"{trad_l:.0f}% in {l[0]}-{l[1]}; the listed neo-primes and scaled entrants owned {neo_l:.1f}%."))
+    # ---- A2. research output of the covered companies: neo-primes vs traditional primes (all patent filings)
+    pf_items, pf_card = portfolio_narrative(pf)
+    facts.extend(pf_items)
+    if pf_card:
+        key.append(pf_card)
     # ---- B/C. who develops, who delivers
     rd, allc, product = proc["scopes"].get("rd", []), proc["scopes"].get("all", []), proc["scopes"].get("product", [])
     if allc:
@@ -266,7 +273,7 @@ def build(session: Session) -> dict:
     headline = " ".join(parts)
     return {"question": QUESTION, "narrative": {"headline": headline, "key": key, "facts": facts, "associations": assoc,
                                                 "interpretations": interp},
-            "invention": inv, "procurement": proc, "gap": g, "tech_mix": mix,
+            "invention": inv, "portfolio": pf, "procurement": proc, "gap": g, "tech_mix": mix,
             "association": {"all": assoc_all, "rd": assoc_rd},
             "hypotheses": {"indicators": ind, "tests": hyp}, "citation_flows": flows,
             "gap_sensitivity": {a["area"]: {"pattern": a["pattern"], "patent_trad_share": a["patents"]["cohort_share"]["traditional"],
@@ -284,8 +291,10 @@ def save(session: Session) -> dict:
     out["computed_at"] = datetime.now(timezone.utc).isoformat()
     SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
     SNAPSHOT.write_text(json.dumps(out, default=str), encoding="utf-8")
+    from backend.industrial_base.portfolio import write_csv
+    csv_path = write_csv(out["portfolio"], SNAPSHOT.parent / "portfolio_companies.csv")
     _CACHE.clear()
-    return {"written": str(SNAPSHOT), "computed_at": out["computed_at"]}
+    return {"written": str(SNAPSHOT), "portfolio_csv": csv_path, "computed_at": out["computed_at"]}
 
 
 def report(session: Session, fresh: bool = False) -> dict:
