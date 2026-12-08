@@ -53,7 +53,38 @@ export interface TechMix {
   periods: Periods<{ patents: string; contracts: string }>; areas: MixArea[]; method: string
   summary: { sufficient_areas: number; contract_hhi_fell: number; contract_hhi_rose: number; patent_hhi_fell: number; non_prime_dollar_share_rose: number; all_three_signals: string[] }
 }
+/** Research output (all US patent filings) of one covered company. */
+export interface PortfolioCompany {
+  key: string; name: string; cohort: 'traditional' | 'neo_prime' | 'scaled_entrant'; segment: string | null
+  inventions: number; by_year: number[]; per_year_early: number | null; per_year_late: number | null; growth_pct: number | null
+  first_filing_year: number | null; active_years: number; per_active_year: number; granted: number; grant_rate_mature: number | null
+  defense_core: number; defense_core_share: number | null; dod_funded: number; dod_funded_share: number | null
+  cpc_subclasses: number; tech_areas: number; top_areas: string[]; median_claims: number | null
+  defense_grants: number; external_citations: number; citations_per_defense_grant: number | null
+  dod_obligations: number | null; inventions_per_billion: number | null; defense_inventions_per_billion: number | null
+  matched_names: string[]
+}
+export interface PortfolioCohort {
+  label: string; companies: number; companies_patenting: number; share_patenting: number | null; inventions: number; by_year: number[]
+  per_year_early: number | null; per_year_late: number | null; growth_pct: number | null
+  median_inventions_per_company: number | null; median_per_active_year_patenting: number | null; median_growth_pct_patenting: number | null
+  grant_rate_mature: number | null; defense_core: number; defense_core_share: number | null; dod_funded_share: number | null
+  median_cpc_subclasses_patenting: number | null; tech_areas: number; citations_per_defense_grant: number | null
+  dod_obligations: number | null; inventions_per_billion: number | null; defense_inventions_per_billion: number | null
+  top: { name: string; inventions: number }[]
+}
+export type PortfolioCohortKey = 'traditional' | 'neo_prime' | 'scaled_entrant'
+/** Neo-primes vs traditional primes: the patents each covered company files. */
+export interface Portfolio {
+  years: [number, number]; grant_rate_years: [number, number]; obligation_fiscal_years?: [number, number]
+  companies: PortfolioCompany[]; cohorts: Record<PortfolioCohortKey, PortfolioCohort>
+  share_by_year: { year: number; inventions: number; cohort_share: Record<PortfolioCohortKey, number> }[]
+  areas: ({ area: string } & Record<PortfolioCohortKey, number>)[]
+  area_names?: Record<string, string>
+  method: string[]
+}
 export interface ResearchReport {
+  portfolio?: Portfolio
   question: string
   narrative: { headline?: string; key?: KeyStat[]; facts: NarrativeItem[]; associations: NarrativeItem[]; interpretations: NarrativeItem[] }
   tech_mix?: TechMix

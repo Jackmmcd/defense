@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { ChartOrTable, TrendLine } from '../components/charts'
 import { Badge, ErrorBox, Loading, td, th } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
-import { researchApi, type Cohort, type GapArea, type KeyStat, type Pathway, type ResearchReport, type TechMix } from '../services/research'
+import { researchApi, type Cohort, type GapArea, type KeyStat, type Pathway, type Portfolio, type PortfolioCohortKey, type PortfolioCompany, type ResearchReport, type TechMix } from '../services/research'
 import { NeoMoneySection, PrioritiesSection } from './ResearchPriorities'
 
 const COHORT_ORDER: Cohort[] = ['traditional', 'scaled_entrant', 'neo_prime', 'university', 'government', 'other']
@@ -25,17 +25,22 @@ export default function Research() {
       <Section id="invent" letter="A" q="Who invents?" note="Defense-core inventions by first-listed owner type, by filing year.">
         <WhoInvents d={d} />
       </Section>
-      <Section id="paid" letter="B" q="Who gets paid to develop and deliver?" note="DoD R&D and product (production) contract obligations by recipient type, by fiscal year.">
+      {d.portfolio && (
+        <Section id="output" letter="B" q="Who out-researches whom? Neo-primes vs traditional primes"
+          note={`Every US patent filing (granted or applied for) by the companies this research covers, filed ${d.portfolio.years[0]}-${d.portfolio.years[1]}; defense-relevant filings shown alongside.`}>
+          <ResearchOutput p={d.portfolio} />
+        </Section>)}
+      <Section id="paid" letter="C" q="Who gets paid to develop and deliver?" note="DoD R&D and product (production) contract obligations by recipient type, by fiscal year.">
         <WhoGetsPaid d={d} />
       </Section>
-      <Section id="gap" letter="C" q="Where is the gap?" note="The same technology definitions on both sides: defense-core inventions vs obligations on announced DoD contracts.">
+      <Section id="gap" letter="D" q="Where is the gap?" note="The same technology definitions on both sides: defense-core inventions vs obligations on announced DoD contracts.">
         <Gap d={d} />
       </Section>
-      <Section id="move" letter="D" q="How does innovation move?" note={`Pilot market: ${d.pilot.patents.name}. Citations are signals, not proof of transfer.`}>
+      <Section id="move" letter="E" q="How does innovation move?" note={`Pilot market: ${d.pilot.patents.name}. Citations are signals, not proof of transfer.`}>
         <Moves d={d} />
       </Section>
-      <PrioritiesSection letter="E" />
-      <NeoMoneySection letter="F" />
+      <PrioritiesSection letter="F" />
+      <NeoMoneySection letter="G" />
     </div>
   )
 }
@@ -167,7 +172,125 @@ function WhoInvents({ d }: { d: ResearchReport }) {
   )
 }
 
-// ------------------------------------------------------------------- B ---
+// ------------------------------------------------- B: research output ---
+const PF_ORDER: PortfolioCohortKey[] = ['traditional', 'neo_prime', 'scaled_entrant']
+const PF_SHORT: Record<PortfolioCohortKey, string> = { traditional: 'Traditional primes', neo_prime: 'Neo-primes', scaled_entrant: 'Scaled entrants' }
+const PF_TONE: Record<PortfolioCohortKey, 'neutral' | 'info' | 'warn'> = { traditional: 'neutral', neo_prime: 'info', scaled_entrant: 'warn' }
+const n0 = (v: number | null | undefined, unit = '', digits = 0) => (v == null ? '–' : `${v.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits })}${unit}`)
+const signed = (v: number | null | undefined) => (v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(0)}%`)
+
+function ResearchOutput({ p }: { p: Portfolio }) {
+  const c = p.cohorts
+  const [y0, y1] = p.years, [, g1] = p.grant_rate_years
+  const fy = p.obligation_fiscal_years ?? p.years
+  type Row = [string, (k: PortfolioCohortKey) => string, string?]
+  const rows: Row[] = [
+    ['Companies covered (filing at least one)', (k) => `${c[k].companies} (${c[k].companies_patenting})`],
+    [`Inventions filed ${y0}-${y1}`, (k) => n0(c[k].inventions), 'Distinct applications; a publication and its grant count once'],
+    ['Median per company', (k) => n0(c[k].median_inventions_per_company, '', 1)],
+    ['Median per active year (filing firms)', (k) => n0(c[k].median_per_active_year_patenting, '', 1), 'Inventions ÷ years since the firm’s first filing in the window: fairer to young firms'],
+    ['Filings per year, first → last 3 years', (k) => `${n0(c[k].per_year_early, '', 1)} → ${n0(c[k].per_year_late, '', 1)} (${signed(c[k].growth_pct)})`],
+    [`Grant rate (filed ${y0}-${g1})`, (k) => n0(c[k].grant_rate_mature, '%'), 'Only filing years whose examination is mostly complete'],
+    ['Defense-core share of filings', (k) => n0(c[k].defense_core_share, '%', 1), 'DoD-funded, DoD-owned or an inherently military CPC class'],
+    ['DoD-funded share of filings', (k) => n0(c[k].dod_funded_share, '%', 1), 'Federal-interest statement names a DoD component'],
+    ['Technology breadth (median CPC subclasses)', (k) => n0(c[k].median_cpc_subclasses_patenting, '', 1)],
+    ['Critical-technology areas touched', (k) => n0(c[k].tech_areas), 'NSSTS areas with at least one defense-relevant invention'],
+    ['External citations per defense grant', (k) => n0(c[k].citations_per_defense_grant, '', 2), 'Citations by other organizations, granted patents through 2024'],
+    [`Defense-core inventions per $1B DoD obligations (FY${fy[0]}-${String(fy[1]).slice(2)})`, (k) => n0(c[k].defense_inventions_per_billion, '', 1), 'Contracts + Other Transactions'],
+    ['All inventions per $1B DoD obligations', (k) => n0(c[k].inventions_per_billion, '', 1), 'Overstates primes with large commercial businesses'],
+  ]
+  const shareSeries = PF_ORDER.map((k) => PF_SHORT[k])
+  const shareData = p.share_by_year.map((r) => ({ x: String(r.year), ...Object.fromEntries(PF_ORDER.map((k) => [PF_SHORT[k], r.cohort_share[k]])) }))
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+        <Panel title="Research output by cohort" note="Pooled totals plus per-company medians, since a few large primes dominate totals">
+          <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-[13px]">
+            <thead className="border-b border-line"><tr><th className={th}>Measure</th>
+              {PF_ORDER.map((k) => <th key={k} className={`${th} text-right`}>{PF_SHORT[k]}</th>)}</tr></thead>
+            <tbody>{rows.map(([label, f, tip]) => (
+              <tr key={label} className="border-b border-line last:border-0">
+                <td className={`${td} text-ink-2`} title={tip}>{label}{tip && <span className="ml-1 text-muted">ⓘ</span>}</td>
+                {PF_ORDER.map((k) => <td key={k} className={`${td} text-right tabular ${k === 'neo_prime' ? 'font-semibold text-ink' : ''}`}>{f(k)}</td>)}
+              </tr>))}</tbody>
+          </table></div>
+        </Panel>
+        <Panel title="Share of the covered companies’ filings" note="By filing year; a jointly owned invention counts for each cohort">
+          <ChartOrTable chart={<TrendLine measure="percent" series={shareSeries} height={260}
+              colorIndex={{ [PF_SHORT.traditional]: COLOR.traditional, [PF_SHORT.scaled_entrant]: COLOR.scaled_entrant, [PF_SHORT.neo_prime]: COLOR.neo_prime }} data={shareData} />}
+            table={<table className="w-full text-[12px]"><thead><tr className="border-b border-line"><th className={th}>Year</th>{shareSeries.map((s) => <th key={s} className={th}>{s}</th>)}<th className={th}>Filings</th></tr></thead>
+              <tbody>{p.share_by_year.map((r) => <tr key={r.year} className="border-b border-line last:border-0"><td className={td}>{r.year}</td>
+                {PF_ORDER.map((k) => <td key={k} className={`${td} tabular`}>{r.cohort_share[k]}%</td>)}<td className={`${td} tabular`}>{r.inventions.toLocaleString()}</td></tr>)}</tbody></table>} />
+        </Panel>
+      </div>
+      <CompanyPortfolios p={p} />
+      <details className="rounded-lg border border-line"><summary className="cursor-pointer px-3 py-2 text-[12px] text-ink-2">How this is measured, and what it cannot show</summary>
+        <ul className="list-disc space-y-1 px-8 pb-3 text-[12px] text-ink-2">{p.method.map((m) => <li key={m}>{m}</li>)}</ul>
+      </details>
+    </div>
+  )
+}
+
+type SortKey = 'inventions' | 'per_active_year' | 'growth_pct' | 'defense_core_share' | 'citations_per_defense_grant' | 'defense_inventions_per_billion'
+const SORTS: [SortKey, string, string][] = [
+  ['inventions', 'Inventions', 'Distinct applications filed in the window'],
+  ['per_active_year', 'Per active yr', 'Inventions per year since the first filing in the window'],
+  ['growth_pct', 'Growth', 'Yearly filings, last 3 vs first 3 years'],
+  ['defense_core_share', 'Defense-core', 'Share of filings that are defense-core'],
+  ['citations_per_defense_grant', 'Cites / grant', 'External citations per defense-relevant grant'],
+  ['defense_inventions_per_billion', 'Def. per $1B', 'Defense-core inventions per $1B of DoD obligations'],
+]
+
+function CompanyPortfolios({ p }: { p: Portfolio }) {
+  const [cohort, setCohort] = useState<PortfolioCohortKey | 'all'>('all')
+  const [sort, setSort] = useState<SortKey>('inventions')
+  const [showZero, setShowZero] = useState(false)
+  const [full, setFull] = useState(false)
+  const an = p.area_names ?? {}
+  const all = p.companies.filter((r) => cohort === 'all' || r.cohort === cohort)
+  const zero = all.filter((r) => r.inventions === 0)
+  const rows = all.filter((r) => showZero || r.inventions > 0)
+    .sort((a, b) => (b[sort] ?? -Infinity) - (a[sort] ?? -Infinity) || b.inventions - a.inventions)
+  const fmt = (r: PortfolioCompany, k: SortKey) => k === 'growth_pct' ? signed(r[k]) : k === 'defense_core_share' ? n0(r[k], '%') :
+    k === 'citations_per_defense_grant' ? n0(r[k], '', 2) : k === 'inventions' ? n0(r[k]) : n0(r[k], '', 1)
+  return (
+    <Panel title="Company by company" note="Hover a name to see the assignee names matched to it">
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-[12px]">
+        {(['all', ...PF_ORDER] as const).map((k) => (
+          <button key={k} onClick={() => setCohort(k)}
+            className={`rounded-md border px-2.5 py-1 ${cohort === k ? 'border-accent bg-accent/10 text-accent-ink' : 'border-line text-ink-2 hover:text-ink'}`}>
+            {k === 'all' ? 'All covered companies' : PF_SHORT[k]}</button>))}
+      </div>
+      <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-[13px]">
+        <thead className="border-b border-line"><tr>
+          <th className={th}>Company</th><th className={th}>Cohort</th>
+          {SORTS.map(([k, label, tip]) => (
+            <th key={k} className={`${th} text-right`} title={tip}>
+              <button onClick={() => setSort(k)} className={sort === k ? 'text-accent-ink' : 'hover:text-ink'}>{label}{sort === k ? ' ▼' : ''}</button></th>))}
+          <th className={th}>Top technology areas</th>
+        </tr></thead>
+        <tbody>{rows.slice(0, full ? undefined : 20).map((r) => (
+          <tr key={r.key} className="border-b border-line last:border-0">
+            <td className={`${td} font-medium`} title={r.matched_names.length ? `Matched: ${r.matched_names.join('; ')}` : 'No assignee names matched'}>{r.name}</td>
+            <td className={td}><Badge tone={PF_TONE[r.cohort]}>{PF_SHORT[r.cohort]}</Badge></td>
+            {SORTS.map(([k]) => <td key={k} className={`${td} text-right tabular ${sort === k ? 'font-semibold text-ink' : ''}`}>{fmt(r, k)}</td>)}
+            <td className={`${td} text-[12px] text-ink-2`}>{r.top_areas.map((a) => an[a] ?? a).join(', ') || '–'}</td>
+          </tr>))}</tbody>
+      </table></div>
+      {rows.length > 20 && (
+        <button onClick={() => setFull(!full)} className="mt-2 text-[12px] text-accent-ink hover:underline">
+          {full ? 'Show the top 20' : `Show all ${rows.length} companies`}</button>)}
+      {zero.length > 0 && (
+        <div className="mt-2 text-[12px] text-ink-2">
+          {zero.length} {cohort === 'all' ? 'covered companies' : PF_SHORT[cohort as PortfolioCohortKey].toLowerCase()} filed no US patents under their own name in {p.years[0]}-{p.years[1]}
+          {showZero ? '' : `: ${zero.slice(0, 8).map((r) => r.name).join(', ')}${zero.length > 8 ? ', …' : ''}`}.{' '}
+          <button onClick={() => setShowZero(!showZero)} className="text-accent-ink hover:underline">{showZero ? 'Hide them' : 'Show in table'}</button>
+        </div>)}
+    </Panel>
+  )
+}
+
+// ------------------------------------------------------------------- C ---
 function WhoGetsPaid({ d }: { d: ResearchReport }) {
   const rd = d.procurement.scopes.rd ?? [], prod = d.procurement.scopes.product ?? []
   return (
@@ -182,7 +305,7 @@ function WhoGetsPaid({ d }: { d: ResearchReport }) {
   )
 }
 
-// ------------------------------------------------------------------- C ---
+// ------------------------------------------------------------------- D ---
 function Gap({ d }: { d: ResearchReport }) {
   const areas = [...d.gap.areas].filter((a) => a.sufficient).sort((a, b) => basis(b).dollars - basis(a).dollars)
   return (
@@ -206,7 +329,7 @@ function Gap({ d }: { d: ResearchReport }) {
 const PATTERN: Record<string, string> = { A: 'Concentrated on both sides', B: 'Distributed invention, concentrated buying', C: 'Concentrated invention, distributed buying', D: 'Distributed on both sides' }
 const basis = (a: GapArea) => (a.procurement_basis === 'production' ? a.procurement.production : a.procurement.all)
 
-// ------------------------------------------------------------------- D ---
+// ------------------------------------------------------------------- E ---
 const EVIDENCE: Record<Pathway['evidence'], [string, 'good' | 'info' | 'warn' | 'neutral']> = {
   direct_confirmed: ['Direct award (confirmed)', 'good'], indirect_confirmed: ['Indirect link (confirmed)', 'info'],
   knowledge_signal: ['Cited by awardees (signal)', 'warn'], unresolved: ['No observable link', 'neutral'],
