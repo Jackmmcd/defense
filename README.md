@@ -364,24 +364,25 @@ FastAPI with OpenAPI docs at `/docs`. Endpoints:
 
 ## 8. Frontend
 
-React, TypeScript, Vite, Tailwind v4 and Recharts.
+React, TypeScript, Vite, Tailwind v4 and Recharts. The interface is an intelligence navigation
+platform over one entity graph (section 15). Its sections:
 
-Two tabs, kept deliberately simple:
+| Route | What it is |
+|---|---|
+| `/` Overview | "What would you like to understand about the defense industrial base?": universal search, six investigation entry points, a compact research briefing (every finding links to its evidence) and graph coverage |
+| `/explore` Explore | Three-panel explorer: filters, results and analysis, context and evidence. All state is in the URL |
+| `/technologies`, `/technologies/:key` | The 14 NSSTS areas and their specific technologies; area and technology profiles |
+| `/organizations`, `/organizations/:key` | Resolved organizations (company groups, universities, government owners) and their profiles |
+| `/procurement` | Obligations by recipient type and concentration, prototype OTs, the invention–procurement gap, buyers |
+| `/patents`, `/patents/record/:key` | Defense invention by definition, patent records |
+| `/contracts/:key`, `/ota/:key` | Contract and Other Transaction records |
+| `/agencies(/:key)`, `/priorities(/:key)` | Buyers and owners; national-security priorities |
+| `/research`, `/findings(/:id)` | The curated research report (unchanged content) and one page per finding with its drill-down |
+| `/companies(/:id)`, `/awards/:id` | The contractor directory and announcement record pages from the database snapshot (kept) |
 
-- **The answer** (`/`): "What are defense patents for, which military branches drive them, and
-  which specific technologies are rising?", answered in three steps from published applications
-  by publication year (`backend/patents/story.py`): purpose (every patent in one purpose from its
-  primary CPC class, `config/patent_purposes.yaml`), branch allocation (DoD components in the
-  funding statement), and specific technologies (CPC subgroups, plain names in
-  `config/cpc_labels.yaml`). Every sentence is computed by the API.
-- **Companies** (`/companies`): one row per company group, with DoD contract value, Other
-  Transaction value and defense patents. A profile covers the whole group and shows value and
-  patents by year, its largest contracts, OT agreements and latest patents. Grouping can be
-  changed under "Records in this company". A contract's record page (`/awards/:id`) opens from
-  the profile and shows extracted fields beside the original paragraph.
-
-The API still serves the endpoints of the earlier explorer, analytics, data-quality and review
-pages (section 7), which were removed from the interface.
+The header search (`/` focuses it) covers every entity type and the findings. Enter opens the
+highlighted result or an exact name match; anything else becomes an explorer query. Pages are
+code-split, so the first screen loads only the shell (about 115 KB gzipped).
 
 Charts use the validated reference palette in fixed order, with light and dark
 themes and a table view toggle.
@@ -637,3 +638,118 @@ python -m backend.cli ib-pilot --market directed_energy   # awards, edges, subaw
 - **Missing relationship sources:** licensing and private agreements are not in public records,
   and USPTO assignment (reassignment) records are not yet loaded.
 - **Associations, not causes:** relationships between patents and later awards are associations.
+
+## 15. Intelligence navigation platform: entity graph, explorer and evidence
+
+The interface treats the data as one connected graph: every insight is an entry point, every
+entity has a page, every relationship can be followed in both directions, and every number
+shows its method.
+
+### The graph (`backend/ontology/build.py`)
+
+```powershell
+python -m backend.cli ontology-build                        # storage/ontology/ontology.json
+python -m backend.cli ontology-build --snapshot <export dir> # adds buyers, neo-prime customers and OTs
+python scripts/export_static.py --only ontology             # same, written into the static export
+```
+
+The builder adds no new analysis. It re-expresses committed outputs as entities and relations:
+- the industrial-base report (`storage/research/report.json`, or `fixed/research_report.json` from a snapshot);
+- technology specifics (`storage/tech/specifics.json`);
+- `config/` (areas, missions, agencies, cohorts, neo-primes, corporate events);
+- optionally a static snapshot.
+
+It is served at `GET /api/ontology`, written to `data/fixed/ontology.json` by the static export,
+and bundled into the frontend as a fallback. Tests are in `tests/test_ontology.py`.
+
+| Entity type | Id | Source |
+|---|---|---|
+| Organization | `org:<slug>` | `classify()` company groups; aliases and the rule that matched are kept |
+| Technology | `tech:area.<key>`, `tech:<key>` | `config/tech_areas.yaml`, `config/tech_specifics.yaml` |
+| Patent | `patent:<doc id>` | Evidence patents (specifics) and pilot records |
+| Contract | `contract:<id>` | Evidence awards (announcements, USAspending) |
+| OT agreement | `ota:<piid>` | Pilot OTs (FPDS) and snapshot neo-prime OTs |
+| Agency / military branch | `agency:<abbr>`, `branch:<abbr>` | `config/agencies.yaml` |
+| Strategic priority | `priority:<mission>` | NSS 2025 / NSSTS missions in `config/tech_areas.yaml` |
+
+Every relation carries an **evidence level** and a **basis** (the rule or record that produced it):
+
+| Level | Meaning | Examples |
+|---|---|---|
+| Confirmed | An authoritative record of this exact relationship | award recipient, USPTO owner, FSRS subaward, acquisition in `corporate_events.yaml` |
+| Inferred | Produced by a published rule | technology keyword tagging, priority text match, share of an area's inventions |
+| Potential | A signal only | patent cited by an awardee's patent |
+| Not observable | No public record was found | directed-energy inventors with no award, OT, acquisition or subaward |
+| Definitional | A configuration mapping | technology → area, branch → department |
+
+Aggregated relations (for example "organizations behind these records") inherit the **weakest**
+level on their path. Derived peers ("shares two or more technologies") are labelled as derived,
+not as relationships.
+
+**Findings** are objects too. Each has a value, period, denominator, method, sources and caveats,
+plus a page with its drill-down:
+- inventor concentration (the 15%);
+- prime contract share (the 48%);
+- prototype entrants (the 10%);
+- unlinked directed-energy inventors (the 43, filterable by evidence class);
+- decentralization by technology;
+- the innovation–procurement gap;
+- citation validation;
+- patents → contracts.
+
+Every statistic on `/research` links to its finding, and the "Statements" section lists each
+fact, association and interpretation with its evidence link.
+
+### Explorer (`/explore`)
+
+**Left panel, filters:**
+- entity type, search within, technology area or technology, time period;
+- organization classification, military branch or agency, procurement mechanism;
+- evidence quality, strategic priority;
+- record mix (patents and procurement / patents only / procurement only, new entrant, minimum areas);
+- gap pattern.
+
+Filters that do not apply to the chosen type are greyed out. Eight preset questions cover the
+relationship-discovery questions, for example "Which hold IP but show no observable procurement
+here?" and "Which newer entrants receive prototype funding?".
+
+**Centre panel:**
+- research findings relevant to the filters;
+- sortable results and a classification mix;
+- comparison of up to four entities.
+
+**Right panel:** a contextual preview with key figures, relations and their evidence, and a link to
+the full profile.
+
+All of it, including the selection and comparison, is in the URL. The Explore tab returns to the
+last investigation.
+
+### Remaining limitations
+
+- **The graph is a sample, not the universe.** It holds the records behind the research views:
+  evidence awards and patents for each technology, the directed-energy pilot, and named leaders.
+  Totals and shares (the 48%, HHI, top-N) come from the full report and are labelled as such.
+  Record counts on entity pages are counts **in this graph**.
+- **Named top-10 lists need a re-run.** `concentration()` and `_leaders()` now emit named leaders,
+  but the committed `report.json` predates them. Run `ib-report`, then `ontology-build`. Until
+  then the finding pages state that the names are not in this build.
+- **Snapshot enrichment is optional.** Buyer agencies of awards, neo-prime obligations by
+  customer, and neo-prime OT lists appear only when the graph is built with `--snapshot` (the
+  static export does this). Without it the agency pages say so, rather than showing zero.
+- **Absence is not evidence.** "No observable link" means that no prime award, OT, acquisition or
+  FSRS subaward was found in the sources examined. Licensing, unreported subcontracts,
+  consortium-mediated OTs (the consortium manager is named, the performer is not), classified
+  work and USPTO reassignments are not visible.
+- **Time windows differ by source.** Patents are by filing year, with an 18-month publication delay
+  (recent years are marked incomplete). Obligations are by fiscal year. Announcements are by
+  date. Each figure states its own window, and windows are never mixed in one ratio.
+- **Entity resolution is rule-based.** Subsidiaries are grouped through `classify()` and
+  `corporate_events.yaml`, effective by date. Unmatched spellings remain separate organizations
+  (normalized-name match). The Evidence tab of each organization shows its aliases and the
+  matching rule.
+- **Technology and priority tags are inferred** from keyword and CPC rules, so they can over-match
+  or under-match. Announced contract values are often ceilings, not spending.
+- **Patents → contracts is an association,** not a cause, and citation links are never promoted to
+  confirmed.
+- **The graph is loaded whole** (about 1.9 MB, about 235 KB gzipped) and searched in the browser.
+  This is fine at this size. A graph built from the full database would need server-side search and paging.

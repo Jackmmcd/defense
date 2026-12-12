@@ -203,7 +203,13 @@ def phase_specifics(c: Client, out: Path, workers: int) -> None:
         dump(out / "specifics" / f"{k}.json", v)
 
 
-PHASES = {"fixed": phase_fixed, "specifics": phase_specifics, "companies": phase_companies, "ot": phase_ot, "awards": phase_awards}
+def phase_ontology(c: Client, out: Path, workers: int) -> None:
+    """The entity graph, enriched from this export (award agencies, neo-prime customers and OTs). Run last."""
+    from backend.ontology.build import run
+    print(" ", run(str(out), out / "fixed" / "ontology.json"), flush=True)
+
+
+PHASES = {"fixed": phase_fixed, "specifics": phase_specifics, "companies": phase_companies, "ot": phase_ot, "awards": phase_awards, "ontology": phase_ontology}
 
 
 def main() -> None:

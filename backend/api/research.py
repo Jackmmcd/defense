@@ -37,3 +37,17 @@ def relationships(market: str | None = "directed_energy", company: str | None = 
                                ORDER BY CASE evidence_level WHEN 'confirmed' THEN 0 WHEN 'supported_candidate' THEN 1
                                         WHEN 'exploratory' THEN 2 ELSE 3 END, observed_date DESC NULLS LAST LIMIT :lim"""), p).mappings().all()
     return [dict(r) for r in rows]
+
+
+ontology_router = APIRouter(tags=["ontology"])
+
+
+@ontology_router.get("/api/ontology")
+def ontology():
+    """The entity and relationship graph every page navigates (backend/ontology/build.py). Built from stored files;
+    rebuilt when missing."""
+    from fastapi.responses import FileResponse
+    from backend.ontology.build import OUT, run
+    if not OUT.exists():
+        run()
+    return FileResponse(OUT, media_type="application/json")

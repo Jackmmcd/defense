@@ -137,10 +137,18 @@ def procurement_metrics(session: Session, view: str = "original") -> dict:
                 "cohort_share_ex_pandemic": {c: round(100 * (cohort_by[(fy, scope)].get(c, 0) - (pandemic[(fy, scope)] if c == "other" else 0))
                                                       / ((total - pandemic[(fy, scope)]) or 1), 2) for c in COHORTS},
                 "cohort_dollars": {c: round(cohort_by[(fy, scope)].get(c, 0)) for c in COHORTS},
+                "leaders": _leaders(g, total, fy),
             })
         out["scopes"][scope] = years
     out["ot"] = ot_metrics(session, view)
     return out
+
+
+def _leaders(groups: dict[str, float], total: float, fy: int, n: int = 10) -> list[dict]:
+    """The largest recipient groups of a fiscal year with their share of the full total (named drill-down)."""
+    top = sorted(groups.items(), key=lambda kv: -kv[1])[:n]
+    return [{"group": g, "cohort": classify(g, on=_fy_mid(fy)).cohort, "dollars": round(v),
+             "share": round(100 * v / total, 2) if total else 0.0} for g, v in top]
 
 
 def ot_metrics(session: Session, view: str = "original") -> dict:
@@ -170,5 +178,6 @@ def ot_metrics(session: Session, view: str = "original") -> dict:
         out.setdefault(k, []).append({
             "fiscal_year": fy, "total": round(a["total"]), "consortium_unresolved_share": round(100 * a["consortium"] / tot, 1),
             "hhi_resolved": hhi(a["groups"]), "top10_resolved": top_share(a["groups"], 10),
+            "leaders": _leaders(a["groups"], tot, fy),
             "cohort_share": {c: round(100 * a["cohorts"].get(c, 0) / tot, 2) for c in COHORTS}})
     return out
