@@ -29,7 +29,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 for r in (misc.router, awards.router, companies.router, review.router, other_transactions.router, patents.router,
-          tech.router, neo.router, research.router):
+          tech.router, neo.router, research.router, research.ontology_router):
     app.include_router(r)
 
 

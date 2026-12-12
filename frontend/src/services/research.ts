@@ -84,6 +84,7 @@ export interface Portfolio {
   method: string[]
 }
 export interface ResearchReport {
+  computed_at?: string
   portfolio?: Portfolio
   question: string
   narrative: { headline?: string; key?: KeyStat[]; facts: NarrativeItem[]; associations: NarrativeItem[]; interpretations: NarrativeItem[] }

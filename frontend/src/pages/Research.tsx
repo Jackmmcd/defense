@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { useOntology } from '../components/entity'
 import { ChartOrTable, TrendLine } from '../components/charts'
 import { Badge, ErrorBox, Loading, td, th } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
@@ -20,6 +22,10 @@ export default function Research() {
       <header className="pt-2">
         <p className="eyebrow eyebrow-accent">The research question</p>
         <h1 className="mt-1 max-w-3xl text-2xl font-semibold leading-snug tracking-tight text-ink sm:text-[28px]">{d.question}</h1>
+        <nav className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[12px]"><span className="text-muted">Sections:</span>
+          {[['invent', 'A · Who invents'], ['output', 'B · Research output'], ['paid', 'C · Who gets paid'], ['gap', 'D · The gap'], ['move', 'E · How innovation moves'], ['priorities', 'F · Priorities'], ['money', 'G · New entrants'], ['statements', 'All statements']].map(([k, l]) =>
+            <a key={k} href={`#${k}`} className="text-accent-ink hover:underline">{l}</a>)}
+          <Link to="/findings" className="ml-auto text-accent-ink hover:underline">Every finding with its evidence →</Link></nav>
         <Narrative d={d} />
       </header>
       <Section id="invent" letter="A" q="Who invents?" note="Defense-core inventions by first-listed owner type, by filing year.">
@@ -41,6 +47,7 @@ export default function Research() {
       </Section>
       <PrioritiesSection letter="F" />
       <NeoMoneySection letter="G" />
+      <Statements d={d} />
     </div>
   )
 }
@@ -51,7 +58,7 @@ function Narrative({ d }: { d: ResearchReport }) {
     <div className="mt-5 space-y-6">
       {n.headline && <p className="max-w-3xl border-l-2 border-accent bg-surface py-3 pr-4 pl-4 text-[16px] font-medium leading-relaxed text-ink">{n.headline}</p>}
       {n.key && n.key.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{n.key.map((k) => <KeyCard key={k.label} k={k} />)}</div>)}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{n.key.map((k) => <Link key={k.label} to={`/findings/${findingFor(k.label)}`} className="block hover:[&>div]:border-accent" title="Investigate this figure"><KeyCard k={k} /></Link>)}</div>)}
       {d.tech_mix && <TechMixTable m={d.tech_mix} />}
     </div>
   )
@@ -93,7 +100,7 @@ function TechMixTable({ m }: { m: TechMix }) {
           const c = a.concentration
           return (
             <tr key={a.area} className={`border-b border-line last:border-0 ${a.sufficient ? '' : 'text-muted opacity-70'}`}>
-              <td className={`${td} font-medium`}>{a.name}</td>
+              <td className={`${td} font-medium`}><Link to={`/technologies/area.${a.area}`} className="hover:text-accent-ink hover:underline">{a.name}</Link></td>
               <td className={td}><Shift e={a.patents.share.early} l={a.patents.share.late} move={a.patent_move} /></td>
               <td className={td}><Shift e={a.dollars.share.early} l={a.dollars.share.late} move={a.dollar_move} /></td>
               <td className={td}>{a.sufficient ? <Badge tone={KIND[a.kind]?.[1] ?? 'neutral'}>{KIND[a.kind]?.[0] ?? a.kind}</Badge> : <span className="text-xs">too few records</span>}</td>
@@ -127,8 +134,41 @@ function KeyCard({ k }: { k: KeyStat }) {
         </div>)}
       {k.from && <div className="mt-1 text-[11px] text-muted">{k.from} → {k.to}</div>}
       <div className="mt-auto pt-2 text-[12px] font-medium leading-snug text-ink">{k.note}</div>
+      <div className="mt-2 font-mono text-[10.5px] uppercase tracking-wider text-accent-ink">Investigate →</div>
     </div>
   )
+}
+
+const SECTION_FINDING: Record<string, string> = { invent: 'inventor-concentration', paid: 'prime-contract-share', gap: 'innovation-procurement-gap', move: 'unlinked-inventors' }
+const KEY_FINDING: [RegExp, string][] = [[/top 10 companies/i, 'inventor-concentration'], [/primes' share of dod contract/i, 'prime-contract-share'],
+  [/prototype/i, 'prototype-entrants'], [/directed-energy inventors/i, 'unlinked-inventors']]
+const STATEMENT_FINDING: [RegExp, string][] = [[/spreading|concentrating|primes own/i, 'inventor-concentration'], [/get the money/i, 'prime-contract-share'],
+  [/prototype/i, 'prototype-entrants'], [/mix|decentraliz/i, 'decentralization-by-technology'], [/small inventors|route to a contract/i, 'unlinked-inventors'],
+  [/citations/i, 'citation-validation'], [/gap|paid builders/i, 'innovation-procurement-gap'], [/predict/i, 'patents-predict-contracts']]
+const findingFor = (label: string) => KEY_FINDING.find(([rx]) => rx.test(label))?.[1] ?? ''
+
+/** Every narrative sentence, each with a route to the evidence behind it. */
+function Statements({ d }: { d: ResearchReport }) {
+  const groups: [string, typeof d.narrative.facts][] = [['Facts', d.narrative.facts], ['Associations', d.narrative.associations], ['Interpretations', d.narrative.interpretations]]
+  return (
+    <section id="statements" className="scroll-mt-20 border-t border-line pt-8">
+      <p className="eyebrow mb-3">All statements <span className="text-[var(--axis)]">//</span> traceable</p>
+      <div className="space-y-4">{groups.filter(([, xs]) => xs?.length).map(([g, xs]) => (
+        <div key={g}><h3 className="mb-1 text-[13px] font-semibold text-ink">{g}</h3>
+          <ul className="divide-y divide-line border-y border-line">{xs.map((x, i) => {
+            const lead = typeof x === 'string' ? '' : x.lead, text = typeof x === 'string' ? x : x.text
+            const f = STATEMENT_FINDING.find(([rx]) => rx.test(lead || text))?.[1]
+            return <li key={i} className="flex gap-3 py-2 text-[13px]"><span className="flex-1"><strong className="font-semibold text-ink">{lead}</strong> <span className="text-ink-2">{text}</span></span>
+              {f && <Link to={`/findings/${f}`} className="shrink-0 whitespace-nowrap text-[12px] text-accent-ink hover:underline">Evidence →</Link>}</li>
+          })}</ul></div>))}</div>
+    </section>
+  )
+}
+
+function OrgRef({ name }: { name: string }) {
+  const o = useOntology()
+  const id = `org:${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
+  return o.data?.byId.has(id) ? <Link to={`/organizations/${id.slice(4)}`} className="hover:text-accent-ink hover:underline">{name}</Link> : <>{name}</>
 }
 
 function Section({ id, letter, q, note, children }: { id: string; letter: string; q: string; note: string; children: ReactNode }) {
@@ -137,7 +177,8 @@ function Section({ id, letter, q, note, children }: { id: string; letter: string
       <p className="eyebrow mb-3">Section {letter} <span className="text-[var(--axis)]">//</span> {id}</p>
       <div className="flex items-start gap-3">
         <span className="mt-0.5 grid h-7 min-w-7 shrink-0 place-items-center border border-accent/60 bg-accent/10 px-1 font-mono text-[11px] font-semibold text-accent-ink">{letter}</span>
-        <div className="min-w-0"><h2 className="text-lg font-semibold tracking-tight text-ink">{q}</h2><p className="mt-1 max-w-3xl text-[13px] text-ink-2">{note}</p></div>
+        <div className="min-w-0 flex-1"><h2 className="text-lg font-semibold tracking-tight text-ink">{q}</h2><p className="mt-1 max-w-3xl text-[13px] text-ink-2">{note}</p></div>
+        {SECTION_FINDING[id] && <Link to={`/findings/${SECTION_FINDING[id]}`} className="shrink-0 border border-line bg-surface px-2.5 py-1 text-[12px] text-accent-ink hover:border-accent">Investigate the data →</Link>}
       </div>
       <div className="mt-5">{children}</div>
     </section>
@@ -316,7 +357,7 @@ function Gap({ d }: { d: ResearchReport }) {
           <th className={`${th} text-right`}>Primes: R&D $</th><th className={`${th} text-right`}>Primes: production $</th><th className={th}>Pattern</th></tr></thead>
         <tbody>{areas.map((a) => (
           <tr key={a.area} className="border-b border-line last:border-0">
-            <td className={td}>{a.name}</td>
+            <td className={td}><Link to={`/technologies/area.${a.area}`} className="hover:text-accent-ink hover:underline">{a.name}</Link></td>
             <td className={`${td} text-right tabular`}>{a.patents.cohort_share.traditional.toFixed(0)}%</td>
             <td className={`${td} text-right tabular`}>{a.procurement.rd.contracts ? `${a.procurement.rd.cohort_share.traditional.toFixed(0)}%` : '-'}</td>
             <td className={`${td} text-right tabular font-semibold`}>{basis(a).contracts ? `${basis(a).cohort_share.traditional.toFixed(0)}%` : '-'}</td>
@@ -340,14 +381,14 @@ function Moves({ d }: { d: ResearchReport }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{(Object.keys(EVIDENCE) as Pathway['evidence'][]).map((k) => (
-        <div key={k} className="rounded-lg border border-line bg-surface p-3"><div className="text-xs text-muted">{EVIDENCE[k][0]}</div>
-          <div className="mt-1 text-2xl font-semibold text-ink">{p.pathways.summary[k] ?? 0}</div><div className="text-xs text-ink-2">smaller inventors</div></div>))}</div>
+        <Link key={k} to="/findings/unlinked-inventors" className="rounded-lg border border-line bg-surface p-3 hover:border-accent"><div className="text-xs text-muted">{EVIDENCE[k][0]}</div>
+          <div className="mt-1 text-2xl font-semibold text-ink">{p.pathways.summary[k] ?? 0}</div><div className="text-xs text-ink-2">smaller inventors · investigate →</div></Link>))}</div>
       <details className="rounded-lg border border-line"><summary className="cursor-pointer px-3 py-2 text-[12px] text-ink-2">Inventor by inventor: what links each to procurement</summary>
         <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-[12px]">
           <thead className="border-b border-line"><tr><th className={th}>Inventor</th><th className={`${th} text-right`}>Patents</th><th className={th}>Evidence</th><th className={th}>What the records show</th></tr></thead>
           <tbody>{inv.map((r) => (
             <tr key={r.inventor} className="border-b border-line last:border-0 align-top">
-              <td className={td}>{r.inventor}</td><td className={`${td} text-right tabular`}>{r.market_patents}</td>
+              <td className={td}><OrgRef name={r.inventor} /></td><td className={`${td} text-right tabular`}>{r.market_patents}</td>
               <td className={td}><Badge tone={EVIDENCE[r.evidence][1]}>{EVIDENCE[r.evidence][0]}</Badge></td>
               <td className={`${td} text-ink-2`}>{[
                 r.direct_awards.length ? `${r.direct_awards.length} market award(s)/OT(s) as prime` : '',

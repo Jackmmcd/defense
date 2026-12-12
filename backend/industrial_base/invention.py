@@ -81,10 +81,16 @@ def concentration(owners: list[tuple[str, str]], companies_only: bool = False) -
         owners = [o for o in owners if o[1] not in ("government", "university")]
     by_group = Counter(g for g, _ in owners)
     cohorts = Counter(c for _, c in owners)
+    cohort_of = dict(owners)
     n = len(owners)
-    return {"inventions": n, "organizations": len(by_group), "hhi": hhi(by_group),
-            "top5": top_share(by_group, 5), "top10": top_share(by_group, 10), "top20": top_share(by_group, 20),
-            "cohort_share": {c: round(100 * cohorts[c] / n, 1) if n else 0.0 for c in COHORTS}}
+    out = {"inventions": n, "organizations": len(by_group), "hhi": hhi(by_group),
+           "top5": top_share(by_group, 5), "top10": top_share(by_group, 10), "top20": top_share(by_group, 20),
+           "cohort_share": {c: round(100 * cohorts[c] / n, 1) if n else 0.0 for c in COHORTS}}
+    if companies_only:
+        # the organizations behind the top-10 share, so the statistic can be traced to names
+        out["leaders"] = [{"group": g, "cohort": cohort_of[g], "inventions": v, "share": round(100 * v / n, 2)}
+                          for g, v in by_group.most_common(10)]
+    return out
 
 
 def _owner(inv: Invention, view: str) -> tuple[str, str] | None:

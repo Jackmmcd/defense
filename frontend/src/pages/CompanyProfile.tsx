@@ -8,6 +8,15 @@ import { Card, ErrorBox, Loading, PageHeader, Stat, td, th } from '../components
 import { useAsync } from '../hooks/useAsync'
 import { api } from '../services/api'
 import { STATIC } from '../services/staticData'
+import { Crumbs, useOntology } from '../components/entity'
+import { hrefOf } from '../services/ontology'
+
+/** The graph organization that this company record belongs to, if any. */
+function GraphLink({ id }: { id: number }) {
+  const o = useOntology()
+  const org = o.data?.entities.find((e) => e.type === 'org' && e.company_ids?.includes(id))
+  return org ? <Link to={hrefOf(org.id)} className="border border-accent px-2.5 py-1 text-[12px] text-accent-ink hover:bg-info-bg">Technology exposure, relationships and evidence for {org.name} →</Link> : null
+}
 
 /** One company group: what it wins from DoD and what it invents. */
 export default function CompanyProfile() {
@@ -23,8 +32,8 @@ export default function CompanyProfile() {
 
   return (
     <div className="mx-auto max-w-[1100px] space-y-5">
-      <div className="text-xs text-muted"><Link to="/companies" className="hover:text-ink">← Tech & Companies</Link></div>
-      <PageHeader title={c.canonical_name}
+      <Crumbs items={[['Overview', '/'], ['Organizations', '/organizations'], ['Contractor directory', '/companies'], [c.canonical_name]]} />
+      <PageHeader title={c.canonical_name} actions={<GraphLink id={c.id} />}
         subtitle={members.length > 0 ? `Includes ${members.length} related compan${members.length === 1 ? 'y' : 'ies'}: ${members.slice(0, 3).map((d) => d.name).join(', ')}${members.length > 3 ? '…' : ''}`
           : c.parent_company ? <>Part of <Link to={`/companies/${c.parent_company.id}`} className="text-accent-ink hover:underline">{c.parent_company.name}</Link></> : undefined} />
 
