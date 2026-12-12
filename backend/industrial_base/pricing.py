@@ -41,7 +41,8 @@ CODES = {
 }
 GROUPS = {
     "fixed": ("Fixed-price", ["A", "B", "J", "K", "L", "M"]),
-    "cost": ("Cost-reimbursement", ["R", "S", "T", "U", "V"]),
+    "cost_plus": ("Cost-plus (fixed, incentive or award fee)", ["R", "U", "V"]),
+    "cost_other": ("Cost without fee / cost sharing", ["S", "T"]),
     "tm": ("Time-and-materials / labor-hour", ["Y", "Z"]),
     "other": ("Combination / order-dependent / other", ["1", "2", "3"]),
 }

@@ -57,7 +57,6 @@ export function OtTrend({ t, compact = false }: { t: Trends; compact?: boolean }
 // ------------------------------------------------------------------------------------------------ pricing type
 // Shares are of deals (contract awards signed in the year), not of dollars.
 const SCOPES: [PricingScope, string][] = [['all', 'All contracts'], ['product', 'Products'], ['service', 'Services'], ['rd', 'R&D']]
-const SCOPE_COLOR: Record<string, number> = { 'All contracts': 0, Products: 1, Services: 2, 'R&D': 3 }
 const VARIANTS: ['all' | 'definitive', string, string][] = [
   ['all', 'All contract awards', 'Every contract award signed in the year: purchase orders, delivery orders, BPA calls and definitive contracts. Small orders are most of the count.'],
   ['definitive', 'Definitive contracts', 'Standalone negotiated contracts only (award type D), without orders placed under existing vehicles.'],
@@ -67,47 +66,50 @@ export function PricingTrend({ t, compact = false }: { t: Trends; compact?: bool
   const [variant, setVariant] = useState<'all' | 'definitive'>('all')
   const [scope, setScope] = useState<PricingScope>('all')
   const deals = t.deals?.[variant]
-  const all = deals?.all ?? []
-  if (!all.length) return <p className="text-[12px] text-muted">Deal counts by pricing type are not in this build. Run <code>python -m backend.cli ib-pricing</code>, then <code>ontology-build</code>.</p>
+  if (!deals?.all?.length) return <p className="text-[12px] text-muted">Contract counts by pricing type are not in this build. Run <code>python -m backend.cli ib-pricing</code>, then <code>ontology-build</code>.</p>
   const last = latest(t)
-  const scopes = SCOPES.filter(([k]) => deals?.[k]?.length)
-  const years = all.map((r) => r.fiscal_year)
-  const shareOf = (k: PricingScope, y: number) => deals?.[k]?.find((r) => r.fiscal_year === y)?.share.fixed
-  const lines: SeriesPoint[] = years.map((y) => Object.fromEntries([['x', fy(y)], ...scopes.map(([k, l]) => [l, shareOf(k, y) ?? 0])]) as SeriesPoint)
-  const first = all[0], prev = all.find((r) => r.fiscal_year === last - 1) ?? all[all.length - 1]
-  const def = t.deals?.definitive?.all ?? [], d0 = def[0], d1 = def.find((r) => r.fiscal_year === last - 1)
-  const rows = deals?.[scope] ?? []
-  const mix: SeriesPoint[] = rows.map((r) => ({ x: fy(r.fiscal_year), 'Fixed-price': r.deals?.fixed ?? 0, 'Cost-reimbursement': r.deals?.cost ?? 0, 'Time & materials': r.deals?.tm ?? 0 }))
+  const scopes = SCOPES.filter(([k]) => deals[k]?.length)
+  const rows = deals[scope] ?? deals.all
+  // Fixed-price vs cost-plus, as shares of the contracts signed each year (same axis: both are % of the same count).
+  const lines: SeriesPoint[] = rows.map((r) => ({ x: fy(r.fiscal_year), 'Fixed-price': r.share.fixed, 'Cost-plus': r.share.cost_plus }))
+  const counts: SeriesPoint[] = rows.map((r) => ({ x: fy(r.fiscal_year), 'Fixed-price': r.deals?.fixed ?? 0, 'Cost-plus': r.deals?.cost_plus ?? 0,
+    'Other cost-type': r.deals?.cost_other ?? 0, 'Time & materials': r.deals?.tm ?? 0 }))
+  const first = rows[0], prev = rows.find((r) => r.fiscal_year === last - 1) ?? rows[rows.length - 1]
+  const scopeName = SCOPES.find(([k]) => k === scope)![1].toLowerCase()
+  const what = variant === 'all' ? 'contract awards' : 'definitive contracts'
   const table = (
-    <table className="w-full text-[12px]"><thead><tr className="border-b border-line"><th className={th}>Year</th>{scopes.map(([, l]) => <th key={l} className={th}>{l}</th>)}</tr></thead>
-      <tbody>{years.map((y) => <tr key={y} className="border-b border-line last:border-0"><td className={td}>{fy(y)}{y === last ? '*' : ''}</td>
-        {scopes.map(([k, l]) => <td key={l} className={td}>{pct(shareOf(k, y))}</td>)}</tr>)}</tbody></table>
+    <table className="w-full text-[12px]"><thead><tr className="border-b border-line"><th className={th}>Year</th><th className={th}>Contracts signed</th><th className={th}>Fixed-price</th><th className={th}>Cost-plus</th><th className={th}>Other cost-type</th><th className={th}>T&amp;M / labor-hour</th><th className={th}>Fixed per cost-plus</th></tr></thead>
+      <tbody>{rows.map((r) => <tr key={r.fiscal_year} className="border-b border-line last:border-0"><td className={td}>{fy(r.fiscal_year)}{r.fiscal_year === last ? '*' : ''}</td><td className={td}>{int(r.total)}</td>
+        <td className={td}>{int(r.deals?.fixed)} ({pct(r.share.fixed)})</td><td className={td}>{int(r.deals?.cost_plus)} ({pct(r.share.cost_plus)})</td>
+        <td className={td}>{int(r.deals?.cost_other)}</td><td className={td}>{int(r.deals?.tm)}</td>
+        <td className={td}>{r.deals?.cost_plus ? `${(r.deals.fixed / r.deals.cost_plus).toFixed(1)} : 1` : '–'}</td></tr>)}</tbody></table>
   )
-  const mixTable = (
-    <table className="w-full text-[12px]"><thead><tr className="border-b border-line"><th className={th}>Year</th><th className={th}>Fixed-price</th><th className={th}>Cost-reimb.</th><th className={th}>T&amp;M / labor-hour</th><th className={th}>Firm-fixed-price</th><th className={th}>All deals</th></tr></thead>
-      <tbody>{rows.map((r) => <tr key={r.fiscal_year} className="border-b border-line last:border-0"><td className={td}>{fy(r.fiscal_year)}</td><td className={td}>{int(r.deals?.fixed)} ({pct(r.share.fixed)})</td>
-        <td className={td}>{int(r.deals?.cost)} ({pct(r.share.cost)})</td><td className={td}>{int(r.deals?.tm)} ({pct(r.share.tm)})</td><td className={td}>{pct(r.share.ffp)}</td><td className={td}>{int(r.total)}</td></tr>)}</tbody></table>
-  )
-  const toggle = (
-    <div className="mb-2 flex flex-wrap gap-1">{VARIANTS.map(([k, l, help]) => <button key={k} title={help} onClick={() => setVariant(k)}
-      className={`border px-1.5 py-0.5 text-[11px] ${variant === k ? 'border-accent text-accent-ink' : 'border-line text-muted hover:text-ink'}`}>{l}</button>)}</div>
+  const btn = (on: boolean) => `border px-1.5 py-0.5 text-[11px] ${on ? 'border-accent text-accent-ink' : 'border-line text-muted hover:text-ink'}`
+  const controls = (
+    <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="flex gap-1">{VARIANTS.map(([k, l, help]) => <button key={k} title={help} onClick={() => setVariant(k)} className={btn(variant === k)}>{l}</button>)}</span>
+      <span className="flex gap-1">{scopes.map(([k, l]) => <button key={k} onClick={() => setScope(k)} className={btn(scope === k)}>{l}</button>)}</span>
+    </div>
   )
   return (
     <div>
-      <Headline from={`${pct(first.share.fixed)} in ${fy(first.fiscal_year)}`} to={`${pct(prev.share.fixed)} in ${fy(prev.fiscal_year)}`}
-        label={variant === 'all' ? 'of new DoD contract awards were fixed-price' : 'of new DoD definitive contracts were fixed-price'}
-        note={variant === 'all' && d0 && d1 ? `Definitive contracts only: ${pct(d0.share.fixed)} → ${pct(d1.share.fixed)}. Share of deals, not dollars; ${fy(last)} is provisional.`
-          : `Share of deals, not dollars; ${fy(last)} is provisional.`} />
-      {toggle}
+      <div className="mb-2">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <span><span className="text-[22px] font-semibold tabular text-ink">{pct(prev.share.fixed)}</span> <span className="text-[12.5px] text-ink-2">fixed-price</span></span>
+          <span><span className="text-[22px] font-semibold tabular text-ink">{pct(prev.share.cost_plus)}</span> <span className="text-[12.5px] text-ink-2">cost-plus</span></span>
+          <span className="text-[12px] text-muted">in {fy(prev.fiscal_year)}, vs {pct(first.share.fixed)} and {pct(first.share.cost_plus)} in {fy(first.fiscal_year)}</span>
+        </div>
+        <p className="text-[12.5px] text-ink-2">Share of {scope === 'all' ? '' : `${scopeName} `}{what} signed each year, by number of contracts (not dollars).</p>
+        <p className="text-[11px] text-muted">{fy(last)} is provisional (90-day reporting delay). Cost-plus = fixed, incentive or award fee.</p>
+      </div>
+      {controls}
       {compact
-        ? <TrendLine data={lines} series={scopes.map(([, l]) => l)} measure="percent" height={150} yMax={100} colorIndex={SCOPE_COLOR} faded={(x) => x === fy(last)} />
+        ? <TrendLine data={lines} series={['Fixed-price', 'Cost-plus']} measure="percent" height={150} yMax={100} faded={(x) => x === fy(last)} />
         : <div className="grid gap-4 lg:grid-cols-2">
-            <div><div className="mb-1 text-[11.5px] font-medium text-ink-2">Fixed-price share of new deals, by what is bought</div>
-              <ChartOrTable chart={<TrendLine data={lines} series={scopes.map(([, l]) => l)} measure="percent" height={240} yMax={100} colorIndex={SCOPE_COLOR} faded={(x) => x === fy(last)} />} table={table} /></div>
-            <div><div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-medium text-ink-2"><span>New deals by pricing type (count)</span>
-                <span className="flex gap-1">{scopes.map(([k, l]) => <button key={k} onClick={() => setScope(k)}
-                  className={`border px-1.5 py-0.5 text-[11px] ${scope === k ? 'border-accent text-accent-ink' : 'border-line text-muted hover:text-ink'}`}>{l}</button>)}</span></div>
-              <ChartOrTable chart={<ColumnChart data={mix} series={['Fixed-price', 'Cost-reimbursement', 'Time & materials']} measure="award_count" height={240} />} table={mixTable} /></div>
+            <div><div className="mb-1 text-[11.5px] font-medium text-ink-2">Share of contracts signed: fixed-price vs cost-plus</div>
+              <ChartOrTable chart={<TrendLine data={lines} series={['Fixed-price', 'Cost-plus']} measure="percent" height={240} yMax={100} faded={(x) => x === fy(last)} />} table={table} /></div>
+            <div><div className="mb-1 text-[11.5px] font-medium text-ink-2">Number of contracts signed, by pricing type</div>
+              <ChartOrTable chart={<ColumnChart data={counts} series={['Fixed-price', 'Cost-plus', 'Other cost-type', 'Time & materials']} measure="award_count" height={240} />} table={table} /></div>
           </div>}
     </div>
   )
@@ -121,7 +123,7 @@ export function HowDoDBuys({ t, compact = false }: { t: Trends | null | undefine
     <div className={`grid gap-4 ${compact ? 'lg:grid-cols-2' : ''}`}>
       <div className={box}><div className="mb-2 flex items-baseline justify-between"><h3 className="text-[14px] font-semibold text-ink">Is DoD using more Other Transactions?</h3>
         <Link to="/findings/ot-use" className="text-[12px] text-accent-ink hover:underline">Details →</Link></div><OtTrend t={t} compact={compact} /></div>
-      <div className={box}><div className="mb-2 flex items-baseline justify-between"><h3 className="text-[14px] font-semibold text-ink">Is DoD buying more on fixed-price terms?</h3>
+      <div className={box}><div className="mb-2 flex items-baseline justify-between"><h3 className="text-[14px] font-semibold text-ink">Fixed-price or cost-plus?</h3>
         <Link to="/findings/fixed-price-use" className="text-[12px] text-accent-ink hover:underline">Details →</Link></div><PricingTrend t={t} compact={compact} /></div>
     </div>
   )

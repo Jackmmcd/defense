@@ -589,21 +589,26 @@ def trend_findings(t: dict | None) -> list[dict]:
     pr = (deals.get("all") or {}).get("all") or []
     e, l = avg(pr, lambda r: r["share"]["fixed"], early), avg(pr, lambda r: r["share"]["fixed"], late)
     if e is not None and l is not None:
+        ce, cl = avg(pr, lambda r: r["share"]["cost_plus"], early), avg(pr, lambda r: r["share"]["cost_plus"], late)
         df = (deals.get("definitive") or {}).get("all") or []
         de, dl = avg(df, lambda r: r["share"]["fixed"], early), avg(df, lambda r: r["share"]["fixed"], late)
-        out.append({"id": "fixed-price-use", "title": "Use of fixed-price contracts",
-                    "statement": f"Fixed-price terms covered {e}% of new DoD contract awards in FY16-18 and {l}% in FY24-26"
-                                 + (f"; among definitive contracts, {de}% and {dl}%." if de is not None and dl is not None else "."),
+        dce, dcl = avg(df, lambda r: r["share"]["cost_plus"], early), avg(df, lambda r: r["share"]["cost_plus"], late)
+        out.append({"id": "fixed-price-use", "title": "Fixed-price vs cost-plus contracts",
+                    "statement": f"Fixed-price terms covered {e}% of new DoD contract awards in FY16-18 and {l}% in FY24-26, "
+                                 f"against {ce}% and {cl}% cost-plus"
+                                 + (f"; among definitive contracts, fixed-price {de}% → {dl}% and cost-plus {dce}% → {dcl}%."
+                                    if de is not None and dl is not None else "."),
                     "value": {"early": e, "late": l, "unit": "%"}, "period": "FY16-18 vs FY24-26 (average of yearly shares)",
                     "denominator": "DoD contract awards signed in the fiscal year (USAspending, award types A-D), counted once each",
                     "method": "Awards counted by date signed and FPDS 'type of contract pricing'; a share of deals, not of dollars. "
-                              "Fixed-price = codes A, B, J, K, L, M; cost-reimbursement = R, S, T, U, V; time-and-materials / labor-hour = Y, Z.",
+                              "Fixed-price = codes A, B, J, K, L, M; cost-plus = R, U, V (award, fixed or incentive fee); cost without fee or "
+                              "cost sharing = S, T; time-and-materials / labor-hour = Y, Z.",
                     "sources": ["USAspending.gov (FPDS) spending_by_award_count", "backend/industrial_base/pricing.py"],
                     "caveats": ["Small purchase and delivery orders are most of the count; the definitive-contract view excludes them.",
                                 "An award's pricing type is as currently recorded in USAspending.",
                                 "Other Transactions have no pricing type and are excluded.",
                                 "The latest fiscal year is provisional (90-day FPDS reporting delay)."],
-                    "entities": [], "question": "Is DoD buying more on fixed-price terms?"})
+                    "entities": [], "question": "Is DoD moving from cost-plus to fixed-price contracts?"})
     return out
 
 

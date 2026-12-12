@@ -52,7 +52,7 @@ export interface OntologyFile {
   trends?: Trends | null
 }
 /** How DoD buys: obligations by contract pricing type (USAspending/FPDS) and Other Transactions (FPDS OT feed). */
-export type PricingGroup = 'fixed' | 'cost' | 'tm' | 'other'
+export type PricingGroup = 'fixed' | 'cost_plus' | 'cost_other' | 'tm' | 'other'
 type PricingAmounts = Record<PricingGroup | 'unreported' | 'ffp', number>
 /** One fiscal year: amounts per pricing group (dollars, or deals = contract awards signed that year) and their shares. */
 export interface PricingYear { fiscal_year: number; total: number; dollars?: PricingAmounts; deals?: PricingAmounts; share: PricingAmounts }

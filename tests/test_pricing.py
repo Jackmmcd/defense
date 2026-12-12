@@ -19,7 +19,7 @@ def _report():
 def test_pricing_shares():
     t = summarize(_raw(), _report())
     y16, y24 = t["pricing"]["all"]
-    assert y16["share"]["fixed"] == 70.0 and y16["share"]["cost"] == 25.0 and y16["share"]["tm"] == 5.0
+    assert y16["share"]["fixed"] == 70.0 and y16["share"]["cost_plus"] == 25.0 and y16["share"]["cost_other"] == 0.0 and y16["share"]["tm"] == 5.0
     assert y16["share"]["unreported"] == 0.0 and y16["share"]["ffp"] == 60.0
     assert y24["share"]["unreported"] == 10.0            # 20 of 200 had no pricing code: reported, not spread
 
@@ -37,7 +37,8 @@ def test_trend_findings_restate_numbers():
     assert t["deals"]["all"]["all"][0]["deals"]["fixed"] == 70
     fs = {f["id"]: f for f in trend_findings(t)}
     assert fs["fixed-price-use"]["value"] == {"early": 70.0, "late": 50.0, "unit": "%"}
-    assert "definitive contracts, 10.0% and 30.0%" in fs["fixed-price-use"]["statement"]
+    st = fs["fixed-price-use"]["statement"]
+    assert "against 25.0% and 35.0% cost-plus" in st and "fixed-price 10.0% → 30.0% and cost-plus 90.0% → 70.0%" in st
     assert "fixed-price-use" not in {f["id"] for f in trend_findings(summarize(_raw(), _report()))}   # no deal counts, no claim
     assert fs["ot-use"]["value"]["early"] == 1.0 and fs["ot-use"]["value"]["late"] == 10.0
     assert "without provisional" not in fs["ot-use"]["statement"]   # only one late year: nothing to exclude
