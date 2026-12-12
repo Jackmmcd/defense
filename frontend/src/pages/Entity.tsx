@@ -21,7 +21,7 @@ export default function EntityRoute({ type }: { type: EType }) {
       const id = idFromRoute(o, type, key)
       if (!id) return (
         <div className="mx-auto max-w-3xl">
-          <Crumbs items={[['Overview', '/'], [TYPE[type].plural, listHref(type)], [key]]} />
+          <Crumbs items={[['Home', '/'], [TYPE[type].plural, listHref(type)], [key]]} />
           <NotObserved>“{key}” is not in the entity graph. Records outside the graph (most DoD awards and patents) are reachable from
             the <Link className="text-accent-ink hover:underline" to="/companies">contractor directory</Link> and company profiles.</NotObserved>
         </div>)
@@ -41,7 +41,7 @@ function EntityView({ o, e }: { o: Ontology; e: Entity }) {
   return (
     <div className="space-y-4">
       <div>
-        <Crumbs items={[['Overview', '/'], [TYPE[e.type].plural, listHref(e.type)], ...(area ? [[area.name, hrefOf(area.id)] as [string, string]] : []), [e.name]]} />
+        <Crumbs items={[['Home', '/'], [TYPE[e.type].plural, listHref(e.type)], ...(area ? [[area.name, hrefOf(area.id)] as [string, string]] : []), [e.name]]} />
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2"><TypeChip type={e.type} /><span className="eyebrow">{subtitle(o, e)}</span></div>

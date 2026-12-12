@@ -54,11 +54,11 @@ function TipBox({ title, rows }: { title: ReactNode; rows: { name: string; value
   )
 }
 
-export type Measure = 'announced_value' | 'award_count' | 'percent' | 'decimal'
+export type Measure = 'announced_value' | 'dollars' | 'award_count' | 'percent' | 'decimal'
 export const fmtMeasure = (m: Measure, v: number) =>
-  m === 'announced_value' ? usd(v) : m === 'percent' ? `${Number(v).toFixed(1)}%` : m === 'decimal' ? Number(v).toFixed(1) : int(v)
+  m === 'announced_value' || m === 'dollars' ? usd(v) : m === 'percent' ? `${Number(v).toFixed(1)}%` : m === 'decimal' ? Number(v).toFixed(1) : int(v)
 const fmtAxis = (m: Measure, v: number) =>
-  m === 'announced_value' ? usdShort(v) : m === 'percent' ? `${Math.round(v)}%` : m === 'decimal' ? String(Math.round(v * 10) / 10) : int(v)
+  m === 'announced_value' || m === 'dollars' ? usdShort(v) : m === 'percent' ? `${Math.round(v)}%` : m === 'decimal' ? String(Math.round(v * 10) / 10) : int(v)
 
 // ------------------------------------------------------- column chart ------
 export interface SeriesPoint { x: string; [series: string]: string | number }

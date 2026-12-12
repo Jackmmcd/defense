@@ -1,6 +1,7 @@
 // One page per research finding: the claim, where the number comes from, and the records and organizations
 // behind it. Data: the research report (/api/research/report) and the entity graph. Nothing is recomputed except
 // filters and sorts over rows the report already holds.
+import { OtTrend, PricingTrend } from '../components/Trends'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ChartOrTable, TrendLine } from '../components/charts'
@@ -26,10 +27,10 @@ export default function FindingPage() {
   return (
     <WithOntology>{(o) => {
       const f = o.findings.find((x) => x.id === id)
-      if (!f) return <div className="mx-auto max-w-3xl"><Crumbs items={[['Overview', '/'], ['Research', '/research'], [id]]} /><NotObserved>No finding “{id}”. <Link className="text-accent-ink" to="/findings">All findings</Link></NotObserved></div>
+      if (!f) return <div className="mx-auto max-w-3xl"><Crumbs items={[['Home', '/'], ['Research', '/research'], [id]]} /><NotObserved>No finding “{id}”. <Link className="text-accent-ink" to="/findings">All findings</Link></NotObserved></div>
       return (
         <div className="space-y-4">
-          <Crumbs items={[['Overview', '/'], ['Research', '/research'], ['Findings', '/findings'], [f.title]]} />
+          <Crumbs items={[['Home', '/'], ['Research', '/research'], ['Findings', '/findings'], [f.title]]} />
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
             <div>
               <p className="eyebrow eyebrow-accent">{f.question}</p>
@@ -66,6 +67,8 @@ function Body({ id, o, r }: { id: string; o: Ontology; r: ResearchReport }) {
     case 'innovation-procurement-gap': return <GapFinding o={o} r={r} />
     case 'citation-validation': return <CitationValidation o={o} r={r} />
     case 'patents-predict-contracts': return <Association r={r} />
+    case 'ot-use': return o.trends ? <Panel title="Other Transactions over time"><OtTrend t={o.trends} /></Panel> : null
+    case 'fixed-price-use': return o.trends ? <Panel title="Contract pricing type over time"><PricingTrend t={o.trends} /></Panel> : null
   }
   return null
 }
@@ -314,7 +317,7 @@ export function FindingsIndex() {
   return (
     <WithOntology>{(o) => (
       <div className="space-y-3">
-        <Crumbs items={[['Overview', '/'], ['Research', '/research'], ['Findings']]} />
+        <Crumbs items={[['Home', '/'], ['Research', '/research'], ['Findings']]} />
         <h1 className="text-[20px] font-semibold tracking-tight">Research findings</h1>
         <Table head={['Finding', 'Value', 'Period', 'Denominator', '']} minWidth={900}>
           {o.findings.map((f) => <tr key={f.id}><td className={td}><Link to={`/findings/${f.id}`} className="font-medium text-ink hover:text-accent-ink hover:underline">{f.title}</Link><div className="text-[11.5px] text-ink-2">{f.statement}</div></td>

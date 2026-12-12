@@ -10,17 +10,17 @@ const EXPLORE_KEY = 'explorer-last'
 export const lastExplorer = () => { try { return sessionStorage.getItem(EXPLORE_KEY) ?? '' } catch { return '' } }
 
 const NAV = [
-  { to: '/', label: 'Overview', end: true },
+  { to: '/', label: 'Home', end: true },
   { to: '/explore', label: 'Explore' },
   { to: '/technologies', label: 'Technologies' },
   { to: '/organizations', label: 'Organizations' },
-  { to: '/procurement', label: 'Procurement' },
+  { to: '/procurement', label: 'Spending' },
   { to: '/patents', label: 'Patents' },
   { to: '/research', label: 'Research' },
 ]
 
 const linkCls = ({ isActive }: { isActive: boolean }) =>
-  `relative whitespace-nowrap px-2.5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition-colors ${isActive
+  `relative whitespace-nowrap px-2.5 py-3 text-[13px] font-medium transition-colors ${isActive
     ? 'text-bar-ink after:absolute after:inset-x-2.5 after:-bottom-px after:h-[2px] after:bg-accent'
     : 'text-bar-muted hover:text-bar-ink'}`
 

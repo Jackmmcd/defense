@@ -753,3 +753,33 @@ last investigation.
   confirmed.
 - **The graph is loaded whole** (about 1.9 MB, about 235 KB gzipped) and searched in the browser.
   This is fine at this size. A graph built from the full database would need server-side search and paging.
+
+## 16. How DoD buys: Other Transactions and fixed-price contracts
+
+```powershell
+python -m backend.cli ib-pricing        # USAspending only, no database; writes storage/research/pricing.json
+python -m backend.cli ontology-build    # embeds the trends and two findings (ot-use, fixed-price-use)
+```
+
+- **Other Transactions.** OT obligations come from the FPDS OT feed already in the research report.
+  The share is OT / (DoD contract obligations + OT obligations), both for the same fiscal year.
+  Prototype and production OTs are shown separately in dollars.
+- **Fixed-price contracts.** This is a share of **deals**, not dollars: DoD contract awards signed in
+  each fiscal year (`spending_by_award_count`, date signed), counted by FPDS "type of contract pricing".
+  - Fixed-price = A, B, J, K, L, M.
+  - Cost-reimbursement = R, S, T, U, V.
+  - Time-and-materials / labor-hour = Y, Z.
+
+  Two views:
+  - every contract award, which small purchase and delivery orders dominate;
+  - definitive contracts only.
+
+  Each is shown for all contracts and split into products, services and R&D (by Product and Service Code).
+  Obligations by pricing type are also kept in `pricing.json` (`scopes`).
+- **Caveats.**
+  - The latest fiscal year is provisional (90-day FPDS reporting delay).
+  - An award's pricing type is as currently recorded in USAspending.
+  - OTs have no pricing type.
+  - Consortium OTs are counted at the consortium manager.
+
+The charts are on the homepage, the Spending page and the two finding pages.

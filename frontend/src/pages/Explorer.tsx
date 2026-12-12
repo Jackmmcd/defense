@@ -82,19 +82,25 @@ function ExplorerView({ o }: { o: Ontology }) {
   const sortKey = cols.find((c) => c[0] === p.sort)?.[0] ?? cols.find((c) => c[2])?.[0] ?? 'degree'
   const dir = p.dir === 'asc' ? 1 : -1
   const sorted = useMemo(() => [...rows].sort((a, b) => ((a.m[sortKey] ?? -Infinity) - (b.m[sortKey] ?? -Infinity)) * dir || b.e.degree - a.e.degree), [rows, sortKey, dir])
-  const [limit, setLimit] = useState(100)
+  const [limit, setLimit] = useState(50)
   const cmp = p.cmp ? p.cmp.split(',').filter((id) => o.byId.has(id)) : []
   const toggleCmp = (id: string) => set({ cmp: (cmp.includes(id) ? cmp.filter((x) => x !== id) : [...cmp, id].slice(-4)).join(',') || null })
   const sel = p.sel && o.byId.has(p.sel) ? o.byId.get(p.sel)! : null
   const active = Object.entries(p).filter(([k, v]) => v && !['type', 'sort', 'dir', 'sel', 'cmp'].includes(k))
+  const ADV = ['agency', 'mech', 'level', 'priority', 'has', 'new', 'minareas', 'pattern']
+  const advOn = active.filter(([k]) => ADV.includes(k)).length
+  const advOpen = advOn > 0
 
   return (
     <div>
-      <Crumbs items={[['Overview', '/'], ['Explore'], ...(p.tech && o.byId.has(p.tech) ? [[o.byId.get(p.tech)!.name] as [string]] : [])]} />
+      <Crumbs items={[['Home', '/'], ['Explore'], ...(p.tech && o.byId.has(p.tech) ? [[o.byId.get(p.tech)!.name] as [string]] : [])]} />
       <div className="grid gap-3 lg:grid-cols-[250px_minmax(0,1fr)_330px]">
         {/* ------------------------------------------------------------------ left: navigation and filters */}
         <aside className="space-y-3 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
-          <Panel title="Entity type" pad={false}>
+          <Panel title="Common questions" pad={false}>
+            <ul className="divide-y divide-line">{QUESTIONS.map(([q, qs]) => <li key={q}><Link to={`/explore?${qs}`} className="block px-3 py-1.5 text-[12px] text-ink-2 hover:bg-surface-2 hover:text-ink">{q}</Link></li>)}</ul>
+          </Panel>
+          <Panel title="Show me" pad={false}>
             <ul>{TYPE_ORDER.map((t) => (
               <li key={t}><button onClick={() => set({ type: t, sort: null, dir: null })}
                 className={`flex w-full items-center gap-2 px-3 py-1 text-left text-[12.5px] ${t === type ? 'bg-info-bg text-ink' : 'text-ink-2 hover:bg-surface-2'}`}>
@@ -118,6 +124,9 @@ function ExplorerView({ o }: { o: Ontology }) {
                 <div className="space-y-0.5">{Object.entries(o.cohort_labels).map(([k, l]) => (
                   <label key={k} className="flex items-center gap-1.5 text-[12px] text-ink-2"><input type="checkbox" checked={cohorts.includes(k)}
                     onChange={() => set({ cohort: (cohorts.includes(k) ? cohorts.filter((c) => c !== k) : [...cohorts, k]).join(',') || null })} />{l}</label>))}</div></Filter>
+              <details open={advOpen} className="group">
+                <summary className="cursor-pointer text-[12px] text-accent-ink">More filters{advOn ? ` (${advOn})` : ''}</summary>
+                <div className="mt-2 space-y-2.5">
               <Filter label="Military branch / agency" off={!applies.includes('agency')}>
                 <select className={inp} value={p.agency ?? ''} onChange={(ev) => set({ agency: ev.target.value || null })}>
                   <option value="">Any</option>
@@ -144,10 +153,9 @@ function ExplorerView({ o }: { o: Ontology }) {
                 <select className={inp} value={p.pattern ?? ''} onChange={(ev) => set({ pattern: ev.target.value || null })}>
                   <option value="">Any</option><option value="A">A · concentrated on both sides</option><option value="B">B · distributed invention, concentrated buying</option>
                   <option value="C">C · concentrated invention, distributed buying</option><option value="D">D · distributed on both</option></select></Filter>}
+                </div>
+              </details>
             </div>
-          </Panel>
-          <Panel title="Questions to start from" pad={false}>
-            <ul className="divide-y divide-line">{QUESTIONS.map(([q, qs]) => <li key={q}><Link to={`/explore?${qs}`} className="block px-3 py-1.5 text-[12px] text-ink-2 hover:bg-surface-2 hover:text-ink">{q}</Link></li>)}</ul>
           </Panel>
         </aside>
 
@@ -176,7 +184,7 @@ function ExplorerView({ o }: { o: Ontology }) {
                 </tr>))}</tbody></table></div>
             {rows.length === 0 && <p className="px-3 py-6 text-center text-[12.5px] text-muted">Nothing matches these filters. The graph holds the records behind the research views, so a missing
               match is not evidence that no such activity exists.</p>}
-            {rows.length > limit && <button onClick={() => setLimit(limit + 200)} className="w-full border-t border-line py-1.5 text-[12px] text-accent-ink hover:bg-surface-2">Show more ({int(rows.length - limit)} remaining)</button>}
+            {rows.length > limit && <button onClick={() => setLimit(limit + 100)} className="w-full border-t border-line py-1.5 text-[12px] text-accent-ink hover:bg-surface-2">Show more ({int(rows.length - limit)} remaining)</button>}
           </div>
         </section>
 
@@ -193,7 +201,8 @@ function ExplorerView({ o }: { o: Ontology }) {
 
 const inp = 'w-full border border-line bg-surface px-2 py-1 text-[12px] text-ink focus:border-accent focus:outline-none'
 function Filter({ label, off, children }: { label: string; off?: boolean; children: ReactNode }) {
-  return <div className={off ? 'pointer-events-none opacity-40' : ''} title={off ? 'Does not apply to this entity type' : undefined}><div className="eyebrow mb-1">{label}</div>{children}</div>
+  if (off) return null   // a filter that cannot apply to this type is hidden, not greyed out
+  return <div><div className="eyebrow mb-1">{label}</div>{children}</div>
 }
 function Chip({ children, onClear }: { children: ReactNode; onClear: () => void }) {
   return <span className="ml-2 inline-flex items-center gap-1 border border-line bg-surface-2 px-1.5 py-px text-[11.5px] text-ink-2">{children}<button aria-label="Remove filter" onClick={onClear} className="text-muted hover:text-ink">×</button></span>
@@ -269,7 +278,6 @@ const COLS: Record<EType, Col[]> = {
     ['techs', 'Techs', true, (_o, r) => n(r.m.techs)], ['areas', 'Areas', true, (_o, r) => n(r.m.areas)],
     ['contracts', 'Contracts', true, (_o, r) => n(r.m.contracts)], ['otas', 'OTs', true, (_o, r) => n(r.m.otas)],
     ['patents', 'Patents', true, (_o, r) => n(r.m.patents)], ['confirmed', 'Confirmed', true, (_o, r) => n(r.m.confirmed)],
-    ['pilot', 'DE pilot', false, (_o, r) => r.e.pilot ? <span className="text-[11px] text-ink-2">{PILOT_LABEL[r.e.pilot.evidence]}</span> : ''],
   ],
   technology: [nameCol('Technology'), ['level', 'Level', false, (o, r) => <span className="text-[11.5px] text-ink-2">{r.e.level === 'area' ? 'Area' : o.byId.get(`tech:area.${r.e.area}`)?.name}</span>],
     ['value', 'Announced $ / obligations', true, (_o, r) => usdShort(r.m.value)], ['growth', 'Value growth', true, (_o, r) => pc(r.m.growth)],

@@ -49,6 +49,22 @@ export interface OntologyFile {
   cohort_labels: Record<string, string>; levels: Record<Level, string>; basis: Record<string, { text: string; source: string }>
   counts: { entities: Record<string, number>; relations: number; by_level: Record<string, number> }
   coverage: string[]; findings: Finding[]; entities: Entity[]; relations: Rel[]
+  trends?: Trends | null
+}
+/** How DoD buys: obligations by contract pricing type (USAspending/FPDS) and Other Transactions (FPDS OT feed). */
+export type PricingGroup = 'fixed' | 'cost' | 'tm' | 'other'
+type PricingAmounts = Record<PricingGroup | 'unreported' | 'ffp', number>
+/** One fiscal year: amounts per pricing group (dollars, or deals = contract awards signed that year) and their shares. */
+export interface PricingYear { fiscal_year: number; total: number; dollars?: PricingAmounts; deals?: PricingAmounts; share: PricingAmounts }
+export type PricingScope = 'all' | 'rd' | 'product' | 'service'
+export interface OtYear { fiscal_year: number; prototype: number; production: number; contracts: number | null; ot_share: number | null; consortium_share: number | null }
+export interface Trends {
+  source: string; fetched_at?: string
+  groups: Record<PricingGroup, { label: string; codes: Record<string, string> }>
+  pricing: Partial<Record<PricingScope, PricingYear[]>>
+  /** Share of deals: 'all' = every contract award (A-D), 'definitive' = definitive contracts (D) only. */
+  deals?: Partial<Record<'all' | 'definitive', Partial<Record<PricingScope, PricingYear[]>>>>; deals_source?: string
+  ot?: { source: string; years: OtYear[] }
 }
 export interface Ontology extends OntologyFile {
   byId: Map<string, Entity>; out: Map<string, Rel[]>; inn: Map<string, Rel[]>; byType: Map<EType, Entity[]>

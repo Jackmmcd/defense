@@ -32,7 +32,7 @@ export default function CompanyProfile() {
 
   return (
     <div className="mx-auto max-w-[1100px] space-y-5">
-      <Crumbs items={[['Overview', '/'], ['Organizations', '/organizations'], ['Contractor directory', '/companies'], [c.canonical_name]]} />
+      <Crumbs items={[['Home', '/'], ['Organizations', '/organizations'], ['Contractor directory', '/companies'], [c.canonical_name]]} />
       <PageHeader title={c.canonical_name} actions={<GraphLink id={c.id} />}
         subtitle={members.length > 0 ? `Includes ${members.length} related compan${members.length === 1 ? 'y' : 'ies'}: ${members.slice(0, 3).map((d) => d.name).join(', ')}${members.length > 3 ? '…' : ''}`
           : c.parent_company ? <>Part of <Link to={`/companies/${c.parent_company.id}`} className="text-accent-ink hover:underline">{c.parent_company.name}</Link></> : undefined} />

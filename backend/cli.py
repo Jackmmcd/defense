@@ -208,6 +208,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("ib-citations-load", help="RESEARCH: load PatentsView citations of defense-relevant grants (offline)")
     sub.add_parser("ib-portfolio", help="RESEARCH: patent portfolios of covered companies (neo-primes vs traditional primes) -> CSV")
     sub.add_parser("ib-report", help="RESEARCH: recompute the research answer snapshot served by /api/research/report")
+    sub.add_parser("ib-pricing", help="RESEARCH: DoD obligations by contract pricing type (USAspending) -> storage/research/pricing.json")
     ob = sub.add_parser("ontology-build", help="PLATFORM: entity/relationship graph served by /api/ontology (no database needed)")
     ob.add_argument("--snapshot", help="static API export to enrich from (storage/static_snapshot/data)")
 
@@ -218,6 +219,10 @@ def main(argv: list[str] | None = None) -> int:
 
     args = p.parse_args(argv)
     _setup_logging(args.verbose)
+    if args.cmd == "ib-pricing":                     # USAspending only; works without PostgreSQL
+        from backend.industrial_base.pricing import fetch as fetch_pricing, fetch_counts
+        _print({"dollars": fetch_pricing(), "deals": fetch_counts()})
+        return 0
     if args.cmd == "ontology-build":                 # reads files only; works without PostgreSQL
         from backend.ontology.build import run as build_ontology
         _print(build_ontology(args.snapshot))

@@ -42,6 +42,7 @@ from typing import Any
 
 import yaml
 
+from backend.industrial_base import pricing
 from backend.industrial_base.cohorts import COHORT_LABEL, _norm, acquisitions, classify, is_consortium_manager, rules
 from backend.tech.taxonomy import missions, text_hit
 
@@ -557,6 +558,55 @@ def findings(rep: dict) -> list[dict]:
     return out
 
 
+def trend_findings(t: dict | None) -> list[dict]:
+    """How DoD buys: OT share and fixed-price share, early vs late window (same windows as the procurement findings)."""
+    if not t:
+        return []
+    out: list[dict] = []
+    early, late = range(2016, 2019), range(2024, 2027)
+
+    def avg(rows, f, yrs):
+        v = [f(r) for r in rows if r["fiscal_year"] in yrs and f(r) is not None]
+        return round(sum(v) / len(v), 1) if v else None
+
+    ot = (t.get("ot") or {}).get("years") or []
+    e, l = avg(ot, lambda r: r["ot_share"], early), avg(ot, lambda r: r["ot_share"], late)
+    last = max((r["fiscal_year"] for r in ot), default=0)
+    lx = avg(ot, lambda r: r["ot_share"], [y for y in late if y != last])
+    if e is not None and l is not None:
+        out.append({"id": "ot-use", "title": "Use of Other Transactions",
+                    "statement": f"Other Transactions grew from {e}% of DoD contract-plus-OT obligations in FY16-18 to {l}% in FY24-26"
+                                 + (f" ({lx}% without provisional FY{str(last)[2:]})." if lx is not None and lx != l else "."),
+                    "value": {"early": e, "late": l, "unit": "%"}, "period": "FY16-18 vs FY24-26 (average of yearly shares)",
+                    "denominator": "DoD contract obligations (USAspending, award types A-D) plus prototype and production OT obligations (FPDS), same fiscal year",
+                    "method": "Yearly OT obligations from the FPDS Other Transaction feed divided by contract plus OT obligations; prototype and production OTs both counted.",
+                    "sources": ["FPDS Other Transaction feed", "USAspending.gov (FPDS)", "backend/industrial_base/pricing.py"],
+                    "caveats": ["The latest fiscal year is provisional (90-day FPDS reporting delay).",
+                                "Consortium OTs are counted at the consortium manager; the performing firms are not visible.",
+                                "OT obligations follow FPDS reporting, which has been inconsistent across components."],
+                    "entities": [], "question": "Is DoD using more Other Transactions?"})
+    deals = (t.get("deals") or {})
+    pr = (deals.get("all") or {}).get("all") or []
+    e, l = avg(pr, lambda r: r["share"]["fixed"], early), avg(pr, lambda r: r["share"]["fixed"], late)
+    if e is not None and l is not None:
+        df = (deals.get("definitive") or {}).get("all") or []
+        de, dl = avg(df, lambda r: r["share"]["fixed"], early), avg(df, lambda r: r["share"]["fixed"], late)
+        out.append({"id": "fixed-price-use", "title": "Use of fixed-price contracts",
+                    "statement": f"Fixed-price terms covered {e}% of new DoD contract awards in FY16-18 and {l}% in FY24-26"
+                                 + (f"; among definitive contracts, {de}% and {dl}%." if de is not None and dl is not None else "."),
+                    "value": {"early": e, "late": l, "unit": "%"}, "period": "FY16-18 vs FY24-26 (average of yearly shares)",
+                    "denominator": "DoD contract awards signed in the fiscal year (USAspending, award types A-D), counted once each",
+                    "method": "Awards counted by date signed and FPDS 'type of contract pricing'; a share of deals, not of dollars. "
+                              "Fixed-price = codes A, B, J, K, L, M; cost-reimbursement = R, S, T, U, V; time-and-materials / labor-hour = Y, Z.",
+                    "sources": ["USAspending.gov (FPDS) spending_by_award_count", "backend/industrial_base/pricing.py"],
+                    "caveats": ["Small purchase and delivery orders are most of the count; the definitive-contract view excludes them.",
+                                "An award's pricing type is as currently recorded in USAspending.",
+                                "Other Transactions have no pricing type and are excluded.",
+                                "The latest fiscal year is provisional (90-day FPDS reporting delay)."],
+                    "entities": [], "question": "Is DoD buying more on fixed-price terms?"})
+    return out
+
+
 # ---------------------------------------------------------------------------------------------- build
 def build(report: dict, specifics: dict, snapshot: Path | None = None) -> dict:
     g = Graph()
@@ -584,6 +634,7 @@ def build(report: dict, specifics: dict, snapshot: Path | None = None) -> dict:
     lv: dict[str, int] = defaultdict(int)
     for r in g.rels.values():
         lv[r["l"]] += 1
+    trends = pricing.load(report)
     return {
         "version": VERSION,
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -596,7 +647,8 @@ def build(report: dict, specifics: dict, snapshot: Path | None = None) -> dict:
         "basis": {k: {"text": v[0], "source": v[1]} for k, v in BASIS.items()},
         "counts": {"entities": dict(counts), "relations": len(g.rels), "by_level": dict(lv)},
         "coverage": coverage(bool(added)),
-        "findings": findings(report),
+        "findings": findings(report) + trend_findings(trends),
+        "trends": trends,
         "entities": ents,
         "relations": list(g.rels.values()),
     }

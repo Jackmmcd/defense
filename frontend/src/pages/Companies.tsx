@@ -23,7 +23,7 @@ export default function Companies() {
 
   return (
     <div className="mx-auto max-w-[1100px] space-y-4">
-      <Crumbs items={[['Overview', '/'], ['Organizations', '/organizations'], ['Contractor directory']]} />
+      <Crumbs items={[['Home', '/'], ['Organizations', '/organizations'], ['Contractor directory']]} />
       <PageHeader title="Contractor directory"
         subtitle="Every company group with DoD announced awards, Other Transactions or defense patents, from the full database snapshot. Contract values are announced ceilings, not spending. For technology exposure and relationships, open the organization in the entity graph." />
       <TechSearch picked={state.tech ?? null} onPick={(k) => set({ tech: k }, false)} />

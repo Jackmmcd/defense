@@ -1,5 +1,6 @@
 // Section environments: Technologies, Organizations, Procurement, Patents, Agencies, Priorities. Each is an entry
 // into the same graph, with links into the explorer and entity pages rather than a separate dashboard.
+import { HowDoDBuys } from '../components/Trends'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChartOrTable, TrendLine } from '../components/charts'
@@ -34,7 +35,7 @@ function TechnologiesView({ o }: { o: Ontology }) {
   const sorted = [...specifics].sort((a, b) => Number((b.summary as unknown as Record<string, number>)?.[sortKey] ?? -1e18) - Number((a.summary as unknown as Record<string, number>)?.[sortKey] ?? -1e18))
   return (
     <div className="space-y-4">
-      <Head crumbs={[['Overview', '/'], ['Technologies']]} title="Technologies"
+      <Head crumbs={[['Home', '/'], ['Technologies']]} title="Technologies"
         sub={`The 14 critical and emerging technology areas of the NSSTS (Aug 2026) and ${specifics.length} specific technologies inside them, read on both sides: defense-core patent applications (invention) and DoD contract announcements (procurement).`} />
       <div className="flex gap-1 text-[12px]">{[['areas', 'Technology areas'], ['specific', 'Specific technologies']].map(([k, l]) => (
         <button key={k} onClick={() => set({ view: k })} className={`border px-2.5 py-1 ${view === k ? 'border-accent bg-info-bg text-ink' : 'border-line bg-surface text-ink-2'}`}>{l}</button>))}</div>
@@ -86,7 +87,7 @@ function OrganizationsView({ o }: { o: Ontology }) {
   const counts = new Map<string, number>(); (o.byType.get('org') ?? []).forEach((e) => counts.set(e.cohort ?? 'other', (counts.get(e.cohort ?? 'other') ?? 0) + 1))
   return (
     <div className="space-y-4">
-      <Head crumbs={[['Overview', '/'], ['Organizations']]} title="Organizations"
+      <Head crumbs={[['Home', '/'], ['Organizations']]} title="Organizations"
         sub="Companies, universities, laboratories and government owners, resolved with the research's grouping rules. Each has a profile with technology exposure, patents, procurement, customers, related organizations and evidence." />
       <div className="flex flex-wrap items-center gap-1 text-[12px]">
         <input key={q} defaultValue={q} placeholder="Filter by name or alias" onKeyDown={(e) => { if (e.key === 'Enter') set({ q: (e.target as HTMLInputElement).value }) }}
@@ -115,9 +116,10 @@ export function Procurement() {
   return (
     <WithOntology>{(o) => (
       <div className="space-y-4">
-        <Head crumbs={[['Overview', '/'], ['Procurement']]} title="Procurement"
+        <Head crumbs={[['Home', '/'], ['Spending']]} title="Spending"
           sub="Who DoD pays, through which instruments, and how concentrated it is. Contract obligations come from USAspending (FPDS); Other Transactions from the FPDS feed; announced values from daily contract announcements. They are separate sources and are never added together." />
         <ProcFigures o={o} r={rep.data} />
+        {o.trends && <HowDoDBuys t={o.trends} />}
         {rep.error ? <ErrorBox error={rep.error} /> : !rep.data ? <Loading what="Loading obligations" /> : <>
           <ProcurementConcentration o={o} r={rep.data} />
           <OtPanel r={rep.data} />
@@ -184,7 +186,7 @@ function PatentsView({ o, r, error }: { o: Ontology; r?: ResearchReport; error?:
   const areas = (o.byType.get('technology') ?? []).filter((t) => t.level === 'area')
   return (
     <div className="space-y-4">
-      <Head crumbs={[['Overview', '/'], ['Patents']]} title="Patents"
+      <Head crumbs={[['Home', '/'], ['Patents']]} title="Patents"
         sub="Defense invention from USPTO publications: distinct inventions (an application and its grant count once) by filing year, who owns them, and the patent records behind the technology views." />
       {error && <ErrorBox error={error} />}
       {r && <Panel title="Defense inventions by filing year and owner type" note="Recent filing years are incomplete (18-month publication delay); owners unknown for a quarter to a third of recent inventions"
@@ -219,7 +221,7 @@ export function Agencies() {
   return (
     <WithOntology>{(o) => (
       <div className="space-y-4">
-        <Head crumbs={[['Overview', '/'], ['Agencies']]} title="Agencies and military branches" sub="DoD components (config/agencies.yaml) as buyers, owners of government patents and customers of the organizations in the graph." />
+        <Head crumbs={[['Home', '/'], ['Agencies']]} title="Agencies and military branches" sub="DoD components (config/agencies.yaml) as buyers, owners of government patents and customers of the organizations in the graph." />
         {(['branch', 'agency'] as const).map((t) => (
           <Panel key={t} title={t === 'branch' ? 'Military branches' : 'Defense agencies, field activities and commands'} pad={false}>
             <Table head={['Name', 'Abbr.', 'Type', 'Parent', 'Records', 'Organizations paid']}>
@@ -235,7 +237,7 @@ export function Priorities() {
   return (
     <WithOntology>{(o) => (
       <div className="space-y-4">
-        <Head crumbs={[['Overview', '/'], ['Priorities']]} title="National security priorities" sub="Missions named by the 2025 National Security Strategy and the 2026 NSSTS, matched to records by the same rules used in the research." />
+        <Head crumbs={[['Home', '/'], ['Priorities']]} title="National security priorities" sub="Missions named by the 2025 National Security Strategy and the 2026 NSSTS, matched to records by the same rules used in the research." />
         <Panel title="Priorities" pad={false}>
           <Table head={['Priority', 'Group', 'Definition', 'Records matched in graph']}>
             {(o.byType.get('priority') ?? []).map((p) => { const d = rels(o, p.id, 'out', 'defined_by')[0]
