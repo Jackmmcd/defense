@@ -58,12 +58,12 @@ export function OtTrend({ t, compact = false }: { t: Trends; compact?: boolean }
 // Shares are of deals (contract awards signed in the year), not of dollars.
 const SCOPES: [PricingScope, string][] = [['all', 'All contracts'], ['product', 'Products'], ['service', 'Services'], ['rd', 'R&D']]
 const VARIANTS: ['all' | 'definitive', string, string][] = [
-  ['all', 'All contract awards', 'Every contract award signed in the year: purchase orders, delivery orders, BPA calls and definitive contracts. Small orders are most of the count.'],
   ['definitive', 'Definitive contracts', 'Standalone negotiated contracts only (award type D), without orders placed under existing vehicles.'],
+  ['all', 'All awards incl. orders', 'Every contract award signed in the year: purchase orders, delivery orders, BPA calls and definitive contracts. Small orders are most of the count, so nearly all are fixed-price.'],
 ]
 
 export function PricingTrend({ t, compact = false }: { t: Trends; compact?: boolean }) {
-  const [variant, setVariant] = useState<'all' | 'definitive'>('all')
+  const [variant, setVariant] = useState<'all' | 'definitive'>('definitive')
   const [scope, setScope] = useState<PricingScope>('all')
   const deals = t.deals?.[variant]
   if (!deals?.all?.length) return <p className="text-[12px] text-muted">Contract counts by pricing type are not in this build. Run <code>python -m backend.cli ib-pricing</code>, then <code>ontology-build</code>.</p>

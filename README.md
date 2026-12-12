@@ -764,17 +764,21 @@ python -m backend.cli ontology-build    # embeds the trends and two findings (ot
 - **Other Transactions.** OT obligations come from the FPDS OT feed already in the research report.
   The share is OT / (DoD contract obligations + OT obligations), both for the same fiscal year.
   Prototype and production OTs are shown separately in dollars.
-- **Fixed-price contracts.** This is a share of **deals**, not dollars: DoD contract awards signed in
-  each fiscal year (`spending_by_award_count`, date signed), counted by FPDS "type of contract pricing".
+- **Fixed-price vs cost-plus.** This is a share of **contracts**, not dollars: DoD contract awards
+  signed in each fiscal year (`spending_by_award_count`, date signed), counted by FPDS "type of
+  contract pricing".
   - Fixed-price = A, B, J, K, L, M.
-  - Cost-reimbursement = R, S, T, U, V.
+  - Cost-plus = R, U, V (award, fixed or incentive fee).
+  - Cost without fee or cost sharing = S, T, kept separate.
   - Time-and-materials / labor-hour = Y, Z.
 
-  Two views:
-  - every contract award, which small purchase and delivery orders dominate;
-  - definitive contracts only.
+  The default view is **definitive contracts** (award type D). The "all awards" view also counts
+  purchase orders, delivery orders and BPA calls. About 3.8M of those a year are small,
+  fixed-price product orders, so that view sits near 99.8% fixed-price. Each view is shown for all
+  contracts and split into products, services and R&D (by Product and Service Code).
 
-  Each is shown for all contracts and split into products, services and R&D (by Product and Service Code).
+  For definitive contracts, fixed-price went from 86% (FY16-18) to 88% (FY24-26) and cost-plus
+  from 12% to 10%. In R&D the shift is larger: fixed-price 48% → 66%, cost-plus 46% → 30%.
   Obligations by pricing type are also kept in `pricing.json` (`scopes`).
 - **Caveats.**
   - The latest fiscal year is provisional (90-day FPDS reporting delay).
