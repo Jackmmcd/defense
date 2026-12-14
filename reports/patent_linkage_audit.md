@@ -10,8 +10,8 @@ Every place that connects a patent to a company did one of two things. It counte
 **first-listed owner**. Most patents from software, autonomy and sensing firms sit in G06, G01S, B64 or H04 classes
 and carry no DoD funding statement, so they never passed the filter.
 
-In the committed graph (`storage/ontology/ontology.json`), **34 of the 35 neo-primes and scaled entrants have no
-patent at all**. SpaceX, Palantir, Anduril, Shield AI, Skydio and Joby are among them. X-Bow is the only one with
+In the committed graph (`storage/ontology/ontology.json`), **33 of the 34 neo-prime and scaled-entrant
+organizations have no patent at all**. SpaceX, Palantir, Anduril, Shield AI, Skydio and Joby are among them. X-Bow is the only one with
 any (1).
 
 A separate bug in the graph builder **overwrote** counts when several printed names resolved to one organization:
