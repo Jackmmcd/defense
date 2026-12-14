@@ -461,7 +461,7 @@ Weekly refresh: `patents-bulk`, then `patents-code-statements` and `patents-flag
 **Definitions (stored as separate flags, never combined silently)**: DoD-funded (federal-interest statement coded to
 DoD by `backend/patents/gov_statement.py`), US-government-owned and DoD-owned (federal assignee by as-printed name, or
 federal applicant), contractor-owned (owner name matched to a company with 3+ announced awards; exact key, multi-word
-prefix, or name-lineage alias), military CPC classes (F41, F42, G21J, B63G, H04K), dual-use classes, and 12 topics.
+prefix, name-lineage alias, or the neo-prime name pattern in `config/neo_primes.yaml`), military CPC classes (F41, F42, G21J, B63G, H04K), dual-use classes, and 12 topics.
 
 **Validation (December 2024 week covered by both sources)**: dates and application numbers 100%; assignee presence
 99.5-100%; federal-interest statements 100% (grants) / 96% (applications). Agency coding agrees with PatentsView's
@@ -472,6 +472,14 @@ DoD components 98-100% where the statement text supports PatentsView's label, in
 patents are never published; federal-interest statements are self-reported; owner names after 2024 are not
 disambiguated (name keys join variants); government-owned application counts rise 2013-2018 partly because the AIA
 made owners visible at publication.
+
+**Company patents vs defense-core patents.** A company's patents (Companies list, company profile, neo-prime detail)
+are every granted patent with the company among its owners, in any assignee position and any patent class; the
+defense-core subset (DoD-funded, DoD-owned or a military CPC class) is shown next to it. Earlier builds counted only
+defense-core grants whose first-listed owner was the company, which showed zero for defense firms that patent in
+software, sensing and aircraft classes without a DoD funding statement (Anduril, Shield AI, Skydio, Palantir). The
+research definitions (contractor-owned, owner type, invention shares) are unchanged. See
+`reports/patent_linkage_audit.md`.
 
 ## 12. Technology direction (patents + contracts)
 
@@ -666,7 +674,7 @@ and bundled into the frontend as a fallback. Tests are in `tests/test_ontology.p
 |---|---|---|
 | Organization | `org:<slug>` | `classify()` company groups; aliases and the rule that matched are kept |
 | Technology | `tech:area.<key>`, `tech:<key>` | `config/tech_areas.yaml`, `config/tech_specifics.yaml` |
-| Patent | `patent:<doc id>` | Evidence patents (specifics) and pilot records |
+| Patent | `patent:<doc id>` | Evidence patents (specifics: defense-core applications matching a technology rule) and pilot records |
 | Contract | `contract:<id>` | Evidence awards (announcements, USAspending) |
 | OT agreement | `ota:<piid>` | Pilot OTs (FPDS) and snapshot neo-prime OTs |
 | Agency / military branch | `agency:<abbr>`, `branch:<abbr>` | `config/agencies.yaml` |
@@ -730,6 +738,15 @@ last investigation.
   evidence awards and patents for each technology, the directed-energy pilot, and named leaders.
   Totals and shares (the 48%, HHI, top-N) come from the full report and are labelled as such.
   Record counts on entity pages are counts **in this graph**.
+- **Patent records are a defense-core sample.** An organization's patent records are its defense-core
+  applications that match a technology rule, so a company can hold hundreds of patents and have
+  none here. Covered companies (primes, neo-primes, scaled entrants) carry their whole portfolio
+  (all filings, from the report's `portfolio` section) on the organization page. The committed
+  `report.json` predates that section: run `ib-report`, then `ontology-build`. Until then the
+  page says the portfolio is missing instead of implying zero patents.
+- **Organizations are merged before counting.** When several printed names resolve to one
+  organization in a technology (spellings of the Navy, Goodrich under RTX), their counts are
+  summed into one relation (`merged_names` lists them).
 - **Named top-10 lists need a re-run.** `concentration()` and `_leaders()` now emit named leaders,
   but the committed `report.json` predates them. Run `ib-report`, then `ontology-build`. Until
   then the finding pages state that the names are not in this build.

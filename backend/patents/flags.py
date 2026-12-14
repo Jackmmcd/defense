@@ -4,7 +4,8 @@ Definitions (config/defense_patents.yaml), each stored as its own flag:
   dod_funded        federal-interest statement attributed to the Department of Defense
   us_gov_owned      assignee is the US federal government (PatentsView assignee_type 6)
   dod_owned         ...and the organization name identifies a DoD component
-  contractor_owned  assignee matches a company in the contract dataset (deterministic name key)
+  contractor_owned  assignee matches a company in the contract dataset (deterministic name key, configured
+                    aliases, or a neo-prime name pattern from config/neo_primes.yaml)
   defense_cpc_core  inherently military CPC classes (F41, F42, G21J, B63G, H04K)
   defense_cpc_dual  dual-use classes (radar/sonar, space, drones, armour)
 Only documents with at least one flag are stored. Topics are assigned within that set.
@@ -14,9 +15,11 @@ from __future__ import annotations
 import logging
 import re
 
+import yaml
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from backend.config import CONFIG_DIR
 from backend.normalization.companies import normalize_company_name
 from backend.patents.load import config
 
@@ -51,6 +54,23 @@ def _distinctive(key: str) -> bool:
     """Avoid matching on short or generic keys ('ACE', 'APEX SYSTEMS')."""
     toks = [t for t in key.split() if t not in _GENERIC]
     return len(key) >= 6 and (len(toks) >= 2 or (len(toks) == 1 and len(toks[0]) >= 6))
+
+
+def _neo_rules(by_key: dict[str, tuple], ot_key: dict[str, tuple]) -> list[tuple[re.Pattern, tuple[int, int, bool]]]:
+    """(name pattern, (company id, group id, announcement-eligible)) for each neo-prime in config/neo_primes.yaml
+    whose pattern matches an eligible company's key; the company with the most announced awards wins."""
+    neo = yaml.safe_load((CONFIG_DIR / "neo_primes.yaml").read_text(encoding="utf-8"))
+    out = []
+    for c in neo.get("companies", []):
+        rx = re.compile(c["names"], re.I)
+        best = None
+        for d, ann_ok in ((by_key, True), (ot_key, False)):
+            for k, (cid, grp, n) in d.items():
+                if rx.search(k) and (best is None or (ann_ok, n) > (best[2], best[3])):
+                    best = (cid, grp, ann_ok, n)
+        if best:
+            out.append((rx, best[:3]))
+    return out
 
 
 def match_contractors(session: Session) -> int:
@@ -102,6 +122,7 @@ def match_contractors(session: Session) -> int:
             aliases.append((re.compile(pat), targets[target]))
         else:
             log.warning("alias target %r not found in companies", target)
+    neo_rules = _neo_rules(by_key, ot_key)
     orgs = session.execute(text("""
         select assignee_id, min(organization) from patents.assignees
         where organization is not null and assignee_id is not null and assignee_type in (2, 3)
@@ -118,6 +139,13 @@ def match_contractors(session: Session) -> int:
         if not hit:
             hit, method = by_name(key, ot_key, ot_prefix)
             method = "ot_" + method
+        if not hit:
+            # neo-prime name patterns (config/neo_primes.yaml), the same rule the research uses for these firms:
+            # bridges legal-name variants the exact key misses ("ROCKET LAB USA" vs "ROCKET LAB NATIONAL SECURITY")
+            for rx, (cid, grp, ann_ok) in neo_rules:
+                if rx.search(org):
+                    hit, method = (cid, grp, 0), "neo_pattern" if ann_ok else "ot_neo_pattern"
+                    break
         if hit:
             rows.append({"a": aid, "o": org, "c": hit[0], "g": hit[1], "m": method})
     session.execute(text("TRUNCATE patents.assignee_company_match"))

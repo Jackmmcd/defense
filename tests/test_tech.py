@@ -148,3 +148,27 @@ def test_mission_lookalikes_from_patent_sample():
         assert tx.text_hit(_mission(k), t) is None, (k, t)
     for k, t in yes:
         assert tx.text_hit(_mission(k), t) is not None, (k, t)
+
+
+def test_specifics_patent_owners_merge_regardless_of_order():
+    """An unmatched spelling of a contractor joins the contractor's row even when it comes first, and government
+    owners are one holder per service whatever the spelling."""
+    import re
+    from datetime import date
+    from backend.tech.specifics import _one, owner_key
+    t = {"key": "x", "name": "X", "area": "a", "_rx": re.compile("widget", re.I)}
+    w = {"contract_recent": [2023, 2025], "contract_prior": [2020, 2022], "patent_recent": [2019, 2023],
+         "patent_prior": [2014, 2018], "patent_complete_through": 2023, "contract_last_full_year": 2025}
+    awards = []    # no award: the contractor row exists only through its matched patent
+    def pat(doc, gid, gname, name, owner_type):
+        key, nm = owner_key(gid, gname, name, owner_type)
+        return {"doc_id": doc, "y": 2020, "title": "widget", "text": "widget", "key": key, "name": nm}
+    patents = [pat("1", None, None, "ACME WIDGETS, INC.", "other US company"),
+               pat("2", 7, "Acme Widgets", "Acme Widgets Inc", "DoD contractor"),
+               pat("3", None, None, "The United States of America, as represented by the Secretary of the Navy", "government"),
+               pat("4", None, None, "The Government of the United States of America, as represented by the Secretary of the Navy", "government")]
+    out = _one(t, awards, list(reversed(patents)), w, {}), _one(t, awards, patents, w, {})
+    for o in out:
+        rows = {c["key"]: c for c in o["inventors"]}
+        assert rows["c7"]["patents"] == 2 and "n:acme widgets" not in rows
+        assert rows["n:us navy"]["patents"] == 2

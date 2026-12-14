@@ -215,8 +215,8 @@ export interface CompanyDetail {
   largest_awards: AwardListItem[]
   published_locations: { published_name: string; published_location: string | null; n: number; first_seen: string | null }[]
   other_transactions?: { metrics: OtCompanyMetrics; agreements: OtAgreement[]; methodology: OtMethodology } | null
-  patents?: { total: number; dod_funded: number; by_year: { year: number; n: number; dod_funded: number }[];
-    recent: { doc_id: string; title: string; year: number | null; dod_funded: boolean }[]; definition: string } | null
+  patents?: { total: number; defense_core?: number; dod_funded: number; by_year: { year: number; n: number; defense_core?: number; dod_funded: number }[];
+    recent: { doc_id: string; title: string; year: number | null; dod_funded: boolean; defense_core?: boolean }[]; definition: string } | null
 }
 
 export interface Methodology {

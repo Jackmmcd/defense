@@ -20,14 +20,16 @@ SORT = {"direct_value": "direct_announced_value", "awards": "award_count", "shar
         "agencies": "agency_count", "categories": "category_count", "name": "canonical_name", "last_date": "last_date",
         "ot_value": "ot_value", "ot_agreements": "ot_agreement_count", "patents": "patent_count"}
 
-# Defense patents (granted, "defense core" definition, as on the answer page) whose first-listed owner matches the
-# company in the contracts data. Rolled up to the group when {cid} is the group key.
+# Granted US patents the company owns: ANY assignee position matched to the company (patents.assignee_company_match,
+# including OT-only companies), whatever the patent class. Not restricted to defense-core patents: a defense firm
+# whose patents sit in software, sensing or aircraft classes without a DoD funding statement (Anduril, Shield AI,
+# Skydio, Palantir) would otherwise show none. The defense-core subset is reported next to it on the profile.
+# Rolled up to the group when {cid} is the group key.
 PATENT_SQL = """
-    SELECT {cid} AS company_id, count(*) AS patent_count
-    FROM patents.doc_flags f
-    JOIN patents.assignee_company_match pm ON pm.assignee_id = f.first_assignee_id
+    SELECT {cid} AS company_id, count(DISTINCT a.doc_id) AS patent_count
+    FROM patents.assignee_company_match pm
+    JOIN patents.assignees a ON a.assignee_id = pm.assignee_id AND a.kind = 'g'
     JOIN companies c0 ON c0.id = pm.company_id
-    WHERE f.kind = 'g' AND (f.dod_funded OR f.dod_owned OR f.defense_cpc_core)
     GROUP BY 1"""
 NO_PATENTS_SQL = "SELECT NULL::int AS company_id, 0 AS patent_count WHERE false"
 
@@ -186,19 +188,29 @@ def ot_group_metrics(db: Session, cid: int) -> dict:
     return rows[0] if rows else ot_company_metrics(db, cid)
 
 
+DEFENSE_CORE = "coalesce(f.dod_funded OR f.dod_owned OR f.defense_cpc_core, false)"
+
+
 def company_patents(db: Session, ids: list[int]) -> dict:
-    """Defense patents (granted, defense core) whose first-listed owner matches the company or its group."""
-    src = "FROM patents.doc_flags f JOIN patents.assignee_company_match pm ON pm.assignee_id = f.first_assignee_id"
-    cond = "pm.company_id = ANY(:ids) AND f.kind = 'g' AND (f.dod_funded OR f.dod_owned OR f.defense_cpc_core)"
-    by_year = [dict(r._mapping) for r in db.execute(text(f"""
-        SELECT f.filing_year AS year, count(*) AS n, count(*) FILTER (WHERE f.dod_funded) AS dod_funded
-        {src} WHERE {cond} AND f.filing_year IS NOT NULL GROUP BY 1 ORDER BY 1"""), {"ids": ids})]
-    recent = [dict(r._mapping) for r in db.execute(text(f"""
-        SELECT f.doc_id, d.title, f.filing_year AS year, f.dod_funded
-        {src} JOIN patents.documents d ON d.kind = f.kind AND d.doc_id = f.doc_id
-        WHERE {cond} ORDER BY f.filing_year DESC NULLS LAST, f.doc_id DESC LIMIT 10"""), {"ids": ids})] if by_year else []
-    return {"total": sum(r["n"] for r in by_year), "dod_funded": sum(r["dod_funded"] for r in by_year),
-            "by_year": by_year, "recent": recent,
-            "definition": "Granted US patents filed by the company (first-listed owner) that are DoD-funded, DoD-owned "
-                          "or in an inherently military patent class."}
+    """Granted patents the company or its group owns (any assignee position), with the defense-core subset."""
+    own = """WITH own AS (
+        SELECT DISTINCT a.kind, a.doc_id FROM patents.assignee_company_match pm
+        JOIN patents.assignees a ON a.assignee_id = pm.assignee_id
+        WHERE pm.company_id = ANY(:ids) AND a.kind = 'g')"""
+    src = """FROM own JOIN patents.documents d ON d.kind = own.kind AND d.doc_id = own.doc_id
+        LEFT JOIN patents.doc_flags f ON f.kind = own.kind AND f.doc_id = own.doc_id
+        WHERE coalesce(d.withdrawn, false) = false"""
+    by_year = [dict(r._mapping) for r in db.execute(text(f"""{own}
+        SELECT extract(year FROM d.filing_date)::int AS year, count(*) AS n,
+               count(*) FILTER (WHERE {DEFENSE_CORE}) AS defense_core,
+               count(*) FILTER (WHERE coalesce(f.dod_funded, false)) AS dod_funded
+        {src} AND d.filing_date IS NOT NULL GROUP BY 1 ORDER BY 1"""), {"ids": ids})]
+    recent = [dict(r._mapping) for r in db.execute(text(f"""{own}
+        SELECT d.doc_id, d.title, extract(year FROM d.filing_date)::int AS year,
+               coalesce(f.dod_funded, false) AS dod_funded, {DEFENSE_CORE} AS defense_core
+        {src} ORDER BY d.filing_date DESC NULLS LAST, d.doc_id DESC LIMIT 10"""), {"ids": ids})] if by_year else []
+    return {"total": sum(r["n"] for r in by_year), "defense_core": sum(r["defense_core"] for r in by_year),
+            "dod_funded": sum(r["dod_funded"] for r in by_year), "by_year": by_year, "recent": recent,
+            "definition": "Granted US patents with the company (or a company in its group) among the owners, any "
+                          "patent class. Defense-core: DoD-funded, DoD-owned or in an inherently military patent class."}
 

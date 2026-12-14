@@ -136,3 +136,17 @@ def test_us_government_owner_recoded_from_company_role():
     assert ub.assignee_type("02", "United States Steel Corporation", "US") == 2
     assert ub.assignee_type("02", "United States Gypsum Company", "US") == 2
     assert ub.assignee_type("07", "United States of America", "US") == 7      # explicit non-company roles kept
+
+
+def test_neo_prime_patterns_bridge_legal_name_variants():
+    """Neo-prime name patterns (config/neo_primes.yaml) map a patent assignee to the company the research already
+    treats as that firm, preferring an announcement-eligible company; look-alikes outside the pattern are not hit."""
+    from backend.patents.flags import _neo_rules
+    by_key = {"ANDURIL INDUSTRIES": (818, 818, 40), "ROCKET LAB NATIONAL SECURITY": (68, 68, 5),
+              "SHIELD TECHNOLOGIES": (5, 5, 9)}
+    ot_key = {"SARONIC TECHNOLOGIES": (900, 900, 0), "ROCKET LAB USA": (2415, 68, 0)}
+    rules = {rx.pattern: t for rx, t in _neo_rules(by_key, ot_key)}
+    assert rules["anduril"] == (818, 818, True)
+    assert rules["rocket lab"] == (68, 68, True)          # announcement-eligible company wins over the OT-only one
+    assert rules["saronic"] == (900, 900, False)           # OT-only: stored with an ot_ method
+    assert not any(t[0] == 5 for t in rules.values())     # "Shield Technologies" is not Shield AI

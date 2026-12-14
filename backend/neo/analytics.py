@@ -183,17 +183,26 @@ def _company(s, key):
         join companies c on c.id = ac.company_id left join companies p on p.id = c.parent_company_id
         where {AWARD_FILTER} and coalesce(p.canonical_name, c.canonical_name) ~* :n
         order by a.announcement_date desc limit 30""", n=names)
-    patents = _rows(s, """
-        select f.kind, f.filing_year y, count(*) n from patents.doc_flags f
-        where f.first_assignee_name ~* :n and f.filing_year >= 2010 group by 1, 2 order by 1, 2""", n=names)
-    patent_areas = _rows(s, """
-        select t.area, count(distinct (f.kind, f.doc_id)) n from patents.doc_flags f
-        join tech.patent_areas t on t.kind = f.kind and t.doc_id = f.doc_id
-        where f.first_assignee_name ~* :n group by 1 order by 2 desc""", n=names)
-    recent_patents = _rows(s, """
-        select f.kind, f.doc_id, d.title, f.filing_year y from patents.doc_flags f
-        join patents.documents d on d.kind = f.kind and d.doc_id = f.doc_id
-        where f.first_assignee_name ~* :n order by d.filing_date desc nulls last limit 10""", n=names)
+    # Every document with the company among its owners (any assignee position, any patent class), matched with
+    # the same name pattern as its announcements. patents.doc_flags holds only defense-flagged documents and its
+    # first-listed owner, which left firms that patent outside military classes (most neo-primes) with none.
+    own = """with own as (
+        select distinct a.kind, a.doc_id from patents.assignees a
+        where a.assignee_type in (2, 3) and coalesce(a.raw_organization, a.organization) ~* :n)"""
+    patents = _rows(s, own + """
+        select own.kind, extract(year from d.filing_date)::int y, count(*) n,
+               count(*) filter (where coalesce(f.dod_funded or f.dod_owned or f.defense_cpc_core, false)) defense_core
+        from own join patents.documents d on d.kind = own.kind and d.doc_id = own.doc_id
+        left join patents.doc_flags f on f.kind = own.kind and f.doc_id = own.doc_id
+        where d.filing_date >= date '2010-01-01' group by 1, 2 order by 1, 2""", n=names)
+    patent_areas = _rows(s, own + """
+        select t.area, count(distinct (own.kind, own.doc_id)) n from own
+        join tech.patent_areas t on t.kind = own.kind and t.doc_id = own.doc_id
+        group by 1 order by 2 desc""", n=names)
+    recent_patents = _rows(s, own + """
+        select own.kind, own.doc_id, d.title, extract(year from d.filing_date)::int y from own
+        join patents.documents d on d.kind = own.kind and d.doc_id = own.doc_id
+        order by d.filing_date desc nulls last limit 10""", n=names)
     an = tx.area_names()
     for r in patent_areas:
         r["name"] = an.get(r["area"], r["area"])

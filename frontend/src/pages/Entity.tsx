@@ -133,6 +133,23 @@ function RecordsTable({ o, recs, showOwner = true, limit = 50 }: { o: Ontology; 
 }
 
 // ------------------------------------------------------------------------------------------------ organization
+/** Whole patent portfolio of a covered company (all filings), next to the graph's defense-core sample. */
+function PortfolioPanel({ p }: { p: NonNullable<Entity['portfolio']> }) {
+  const [y0] = p.years
+  return (
+    <Panel title="Patent portfolio, all filings" note={`US inventions filed ${p.years[0]}–${p.years[1]} with this company among the owners (any patent class; an application and its grant count once)`}>
+      <Figures items={[
+        { label: 'Inventions', value: int(p.inventions), note: p.first_filing_year ? `first filed ${p.first_filing_year}` : undefined },
+        { label: 'Granted', value: int(p.granted) },
+        { label: 'Defense-core', value: int(p.defense_core), note: p.defense_core_share != null ? `${p.defense_core_share.toFixed(1)}% of filings` : undefined },
+        { label: 'DoD-funded', value: int(p.dod_funded) },
+      ]} />
+      {p.inventions > 0 && <div className="mt-3"><ColumnChart measure="award_count" series={['Inventions']} height={160}
+        data={p.by_year.map((n, i) => ({ x: String(y0 + i), Inventions: n }))} /></div>}
+      {p.matched_names?.length > 0 && <p className="mt-2 text-[11.5px] text-muted">Owner names matched: {p.matched_names.join('; ')}</p>}
+    </Panel>)
+}
+
 function OrgView({ o, e, tab }: { o: Ontology; e: Entity; tab: string }) {
   const recs = useMemo(() => recordsOf(o, e.id), [o, e.id])
   const contracts = recs.filter((x) => x.e.type === 'contract').map((x) => x.e)
@@ -150,7 +167,9 @@ function OrgView({ o, e, tab }: { o: Ontology; e: Entity; tab: string }) {
         { label: 'Technologies', value: int(active.length), note: 'with matched records', to: '?tab=technology' },
         { label: 'Contract records', value: int(contracts.length), note: 'in this graph', to: '?tab=procurement' },
         { label: 'OT agreements', value: int(otas.length), to: '?tab=procurement' },
-        { label: 'Patent records', value: int(patents.length), to: '?tab=patents' },
+        e.portfolio
+          ? { label: 'Patents (all filings)', value: int(e.portfolio.inventions), note: `${e.portfolio.years[0]}–${e.portfolio.years[1]} · ${int(patents.length)} in graph`, to: '?tab=patents' }
+          : { label: 'Patent records', value: int(patents.length), note: 'defense-core, tech-matched', to: '?tab=patents' },
         { label: 'Relationships', value: int(e.degree), to: '?tab=relationships' },
       ]} />
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
@@ -189,9 +208,13 @@ function OrgView({ o, e, tab }: { o: Ontology; e: Entity; tab: string }) {
 
   if (tab === 'patents') return (
     <div className="space-y-4">
+      {e.portfolio && <PortfolioPanel p={e.portfolio} />}
+      {!e.portfolio && (e.neo || e.cohort === 'traditional') && <NotObserved>This organization's whole patent portfolio is not in this build
+        of the graph (the research report predates it). The records below are only its defense-core applications that match a technology
+        rule, so few or none does not mean it holds few patents.{e.company_ids?.length ? ' The company record lists every granted patent it owns.' : ''}</NotObserved>}
       {patents.length > 0 && <Panel title="Patent records by filing year" note="Source records in this graph; not the full portfolio">
         <ColumnChart measure="award_count" series={['Patents']} height={160} data={byYear(patents).map(([y, n]) => ({ x: String(y), Patents: n }))} /></Panel>}
-      <Panel title="Patent records" note="Owner as printed on the USPTO publication (confirmed); technology by keyword rule (inferred)"><RecordsTable o={o} recs={patents} showOwner={false} /></Panel>
+      <Panel title="Patent records" note="Defense-core applications matching a technology rule. Owner as printed on the USPTO publication (confirmed); technology by keyword rule (inferred)"><RecordsTable o={o} recs={patents} showOwner={false} /></Panel>
     </div>)
 
   if (tab === 'procurement') {

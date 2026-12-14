@@ -27,7 +27,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from backend.industrial_base.cohorts import COHORT_LABEL, classify
-from backend.patents.holders import HOLDER_COLS, HOLDER_JOIN
+from backend.patents.holders import HOLDER_COLS, HOLDER_JOIN, government_name
 from backend.tech import analytics as ta
 from backend.tech import taxonomy as tx
 
@@ -99,6 +99,20 @@ def _awards(db: Session) -> list[dict]:
     return out
 
 
+def owner_key(group_company_id: int | None, group_company_name: str | None, first_assignee: str | None,
+              owner_type: str | None) -> tuple[str | None, str | None]:
+    """(key, display name) of a patent's holder. Contractor-matched owners use the company group ("c<id>").
+    Government owners are keyed by the service, not the spelling ("The United States of America, as represented by
+    the Secretary of the Navy" and "The Government of the United States of America, ..." are one holder); the
+    printed name is kept for display and for the cohort rules. Everyone else: the normalized name."""
+    if group_company_id:
+        return f"c{group_company_id}", group_company_name
+    if not first_assignee:
+        return None, None
+    base = government_name(first_assignee) if owner_type == "government" else first_assignee
+    return "n:" + norm(base), first_assignee
+
+
 def _patents(db: Session) -> list[dict]:
     rows = db.execute(text(f"""
         select f.doc_id, f.filing_year y, coalesce(d.title, '') title, coalesce(ab.abstract, '') abstract,
@@ -112,12 +126,8 @@ def _patents(db: Session) -> list[dict]:
     for r in rows:
         d = dict(r)
         d["text"] = f"{d['title']} {d['abstract']}"
-        if d["group_company_id"]:
-            d["key"], d["name"] = f"c{d['group_company_id']}", d["group_company_name"]
-        elif d["first_assignee_name"]:
-            d["key"], d["name"] = "n:" + norm(d["first_assignee_name"]), d["first_assignee_name"]
-        else:
-            d["key"] = d["name"] = None
+        d["key"], d["name"] = owner_key(d["group_company_id"], d["group_company_name"], d["first_assignee_name"],
+                                        d["owner_type"])
         del d["abstract"]
         out.append(d)
     return out
@@ -166,6 +176,11 @@ def _one(t: dict, awards: list[dict], patents: list[dict], w: dict, area_names: 
                 if recent:
                     c["value_recent"] += a["value"]
     by_norm = {norm(c["name"]): k for k, c in co.items()}
+    # Contractor-matched patents first, so an unmatched spelling of the same firm ("n:" key) joins the contractor's
+    # row whatever order the documents come in; otherwise it would only join if a matched patent came before it.
+    for p in p_hits:
+        if p["key"] and p["key"].startswith("c"):
+            by_norm.setdefault(norm(p["name"]), p["key"])
     for p in p_hits:
         if not p["key"] or not p["y"]:
             continue

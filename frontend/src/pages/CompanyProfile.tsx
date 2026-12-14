@@ -42,8 +42,8 @@ export default function CompanyProfile() {
               note={`${int(m.award_count)} announced awards${m.first_date ? `, ${new Date(m.first_date).getFullYear()}–${new Date(m.last_date!).getFullYear()}` : ''}`} />
         <Stat label="Other transactions" value={hasOt ? usd(ot!.metrics.ot_value) : '-'}
               note={hasOt ? `${int(ot!.metrics.ot_agreement_count)} agreements (FPDS)` : 'none reported'} />
-        <Stat label="Defense patents" value={pat && pat.total ? int(pat.total) : '-'}
-              note={pat && pat.total ? `${int(pat.dod_funded)} from DoD-funded research` : 'none matched'} />
+        <Stat label="Patents (granted)" value={pat && pat.total ? int(pat.total) : '-'}
+              note={pat && pat.total ? `${pat.defense_core != null ? `${int(pat.defense_core)} defense-core, ` : ''}${int(pat.dod_funded)} DoD-funded` : 'none matched to this company'} />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -51,9 +51,10 @@ export default function CompanyProfile() {
           {by_year.length ? <ColumnChart measure="announced_value" series={['Value']} height={220}
             data={by_year.map((r) => ({ x: String(r.label), Value: num(r.direct_value) ?? 0 }))} /> : <p className="text-[13px] text-muted">No announced awards.</p>}
         </Card>
-        <Card title="Defense patents by filing year" subtitle="Granted patents it owns">
-          {pat && pat.by_year.length ? <ColumnChart measure="award_count" series={['Patents']} height={220}
-            data={pat.by_year.map((r) => ({ x: String(r.year), Patents: r.n }))} /> : <p className="text-[13px] text-muted">No defense patents matched to this company.</p>}
+        <Card title="Patents by filing year" subtitle="Granted patents it owns (any patent class)">
+          {pat && pat.by_year.length ? <ColumnChart measure="award_count" series={['Defense-core', 'Other']} height={220}
+            data={pat.by_year.map((r) => ({ x: String(r.year), 'Defense-core': r.defense_core ?? 0, Other: r.n - (r.defense_core ?? 0) }))} />
+            : <p className="text-[13px] text-muted">No granted patents matched to this company.</p>}
         </Card>
       </div>
 
@@ -72,10 +73,10 @@ export default function CompanyProfile() {
         <OtTable rows={ot!.agreements.slice(0, 10)} showCompany={false} />
       </Card>}
 
-      {pat && pat.recent.length > 0 && <Card title="Latest defense patents" pad={false}>
+      {pat && pat.recent.length > 0 && <Card title="Latest patents" pad={false}>
         <ul className="divide-y divide-line text-[13px]">{pat.recent.map((p) => (
           <li key={p.doc_id} className="flex items-baseline justify-between gap-3 px-4 py-2">
-            <span>{p.title}</span><span className="shrink-0 text-xs text-muted">{p.year}{p.dod_funded ? ' · DoD-funded' : ''}</span></li>))}</ul>
+            <span>{p.title}</span><span className="shrink-0 text-xs text-muted">{p.year}{p.defense_core ? ' · defense-core' : ''}{p.dod_funded ? ' · DoD-funded' : ''}</span></li>))}</ul>
       </Card>}
 
       <GroupSection company={c} onChanged={res.reload} />

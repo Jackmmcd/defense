@@ -22,6 +22,10 @@ export interface Entity {
   neo?: { key: string; segment: string; ueis: string[]; scaled: boolean }
   pilot?: { market: string; evidence: 'direct_confirmed' | 'indirect_confirmed' | 'knowledge_signal' | 'unresolved'; market_patents: number }
   obligations?: { fiscal_years: number[]; contracts: number[]; ot: number[]; total: number[]; provisional_fy?: number }
+  /** Whole patent portfolio (all US filings, any assignee position) of a covered company: research report "portfolio". */
+  portfolio?: { inventions: number; by_year: number[]; years: [number, number]; granted: number; defense_core: number
+    defense_core_share: number | null; dod_funded: number; first_filing_year: number | null; per_active_year: number
+    growth_pct: number | null; cpc_subclasses: number; top_areas: string[]; matched_names: string[] }
   // technology
   level?: 'area' | 'specific'; area?: string; group?: string; syn?: string; framework?: string; summary?: TechSummary
   years_contract?: { y: number; awards: number; value: number }[]; years_patent?: { y: number; n: number; complete: boolean }[]

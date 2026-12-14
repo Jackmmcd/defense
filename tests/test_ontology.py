@@ -121,3 +121,43 @@ def test_company_concentration_names_its_leaders():
     assert [x["group"] for x in c["leaders"]] == ["A", "B"]
     assert c["leaders"][0]["share"] == 62.5
     assert "leaders" not in concentration(owners)
+
+
+# ------------------------------------------------------------------------------------- patent-company bridging
+def test_rows_resolving_to_one_org_are_summed_not_overwritten(onto, spec):
+    """Spellings of one holder (Navy, Air Force ... -> US government) and subsidiaries under a configured parent are
+    one organization: the technology-activity relation carries the sum of their rows, never just the last row."""
+    from backend.ontology.build import Graph, Orgs, add_reference
+    g = Graph()
+    orgs = Orgs(g)
+    add_reference(g, orgs)
+    act = {(r["s"], r["o"]): r["a"] for r in onto["relations"] if r["p"] == "active_in"}
+    checked = 0
+    for t in spec["technologies"]:
+        rows = {}
+        for role in ("leaders", "new_entrants", "inventors"):
+            for c in t.get(role, []):
+                rows.setdefault(c["key"], c)
+        per: dict[str, list] = {}
+        for c in rows.values():
+            per.setdefault(orgs.resolve(c["name"], "test"), []).append(c)
+        for oid, cs in per.items():
+            a = act[(oid, f"tech:{t['key']}")]
+            assert a["patents"] == sum(c["patents"] for c in cs), (oid, t["key"])
+            assert a["awards"] == sum(c["awards"] for c in cs), (oid, t["key"])
+            checked += len(cs) > 1
+    assert checked > 0, "the committed snapshot has merged rows to check"
+
+
+def test_company_portfolio_attaches_to_its_organization(report, spec):
+    rep = {**report, "portfolio": {"years": [2016, 2023], "companies": [
+        {"key": "anduril", "name": "Anduril", "cohort": "neo_prime", "inventions": 240, "by_year": [0] * 7 + [240],
+         "granted": 120, "defense_core": 30, "defense_core_share": 12.5, "dod_funded": 2, "first_filing_year": 2017,
+         "per_active_year": 34.3, "growth_pct": None, "cpc_subclasses": 40, "top_areas": ["ai_autonomy"],
+         "matched_names": ["Anduril Industries, Inc."]}]}}
+    o = build(rep, spec)
+    e = {x["id"]: x for x in o["entities"]}["org:anduril"]
+    assert e["portfolio"]["inventions"] == 240 and e["portfolio"]["years"] == [2016, 2023]
+    assert not any("not in this build" in c and "portfolio" in c for c in o["coverage"])
+    # without the portfolio section the gap is stated, not shown as zero patents
+    assert any("portfolios" in c and "not in this build" in c for c in build(report, spec)["coverage"])

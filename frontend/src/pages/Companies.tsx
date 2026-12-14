@@ -10,7 +10,7 @@ import { api } from '../services/api'
 
 const COLS: [string, string, boolean][] = [
   ['name', 'Company', false], ['direct_value', 'DoD contracts', true], ['ot_value', 'Other transactions', true],
-  ['patents', 'Defense patents', true],
+  ['patents', 'Patents (granted)', true],
 ]
 
 /** One row per company group (divisions and name variants combined). */
@@ -25,7 +25,7 @@ export default function Companies() {
     <div className="mx-auto max-w-[1100px] space-y-4">
       <Crumbs items={[['Overview', '/'], ['Organizations', '/organizations'], ['Contractor directory']]} />
       <PageHeader title="Contractor directory"
-        subtitle="Every company group with DoD announced awards, Other Transactions or defense patents, from the full database snapshot. Contract values are announced ceilings, not spending. For technology exposure and relationships, open the organization in the entity graph." />
+        subtitle="Every company group with DoD announced awards, Other Transactions or patents, from the full database snapshot. Contract values are announced ceilings, not spending. For technology exposure and relationships, open the organization in the entity graph." />
       <TechSearch picked={state.tech ?? null} onPick={(k) => set({ tech: k }, false)} />
       <h2 className="pt-2 text-[15px] font-semibold text-ink">All companies</h2>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); set({ q }) }}>

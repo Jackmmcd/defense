@@ -103,6 +103,12 @@ BASIS = {
 }
 
 BRANCH_TYPES = {"military_department"}
+# Activity counts on a specifics row that are summed when several rows resolve to one organization.
+ADDITIVE = ("awards", "awards_recent", "awards_sole", "value", "value_recent", "patents", "patents_recent")
+# Per-company fields of the patent portfolio (research report section "portfolio") copied onto org entities.
+PORTFOLIO_FIELDS = ("inventions", "by_year", "granted", "defense_core", "defense_core_share", "dod_funded",
+                    "first_filing_year", "per_active_year", "growth_pct", "cpc_subclasses", "top_areas",
+                    "matched_names")
 GOV_BRANCH = [(re.compile(r"secretary of (the )?army|\bdepartment of the army\b", re.I), "branch:usa"),
               (re.compile(r"secretary of (the )?navy|\bdepartment of the navy\b", re.I), "branch:usn"),
               (re.compile(r"secretary of (the )?air force|\bdepartment of the air force\b", re.I), "branch:usaf")]
@@ -253,27 +259,49 @@ def add_specifics(g: Graph, orgs: Orgs, spec: dict) -> None:
             for c in t.get(role, []):
                 r = rows.setdefault(c["key"], {**c, "roles": []})
                 r["roles"].append(role)
+        # Several specifics rows can resolve to one organization (spellings of the same holder: "The United States
+        # of America, as represented by the Secretary of the Navy" / "The Government of the United States ...";
+        # subsidiaries under a configured parent: Goodrich -> RTX; a contractor key and a patent-name key for the
+        # same firm). Their activity is summed into one relation; writing each row in turn would keep only the
+        # last row's counts.
+        per_org: dict[str, dict] = {}
         for c in rows.values():
             oid = orgs.resolve(c["name"], f"tech specifics: {t['name']}", c.get("company_id"))
+            m = per_org.get(oid)
+            if m is None:
+                per_org[oid] = {**c, "roles": list(c["roles"]), "_rows": [c]}
+                continue
+            m["_rows"].append(c)
+            m["roles"] += [x for x in c["roles"] if x not in m["roles"]]
+            for k in ADDITIVE:
+                if c.get(k) is not None:
+                    m[k] = (m.get(k) or 0) + c[k]
+            for k in ("first_seen", "first_award", "first_patent"):
+                if c.get(k) is not None:
+                    m[k] = c[k] if m.get(k) is None else min(m[k], c[k])
+            m["new"] = bool(m.get("new")) or bool(c.get("new"))
+        for oid, c in per_org.items():
             g.rel(oid, "active_in", tid, "inferred", "tech_activity", roles=c["roles"], awards=c.get("awards"),
                   awards_recent=c.get("awards_recent"), awards_sole=c.get("awards_sole"), value=c.get("value"),
                   value_recent=c.get("value_recent"), patents=c.get("patents"), patents_recent=c.get("patents_recent"),
                   first_seen=c.get("first_seen"), first_award=c.get("first_award"), first_patent=c.get("first_patent"),
-                  new=c.get("new"), cohort=c.get("cohort"))
-            for a in c.get("evidence_awards") or []:
+                  new=c.get("new"), cohort=c.get("cohort"),
+                  merged_names=[r["name"] for r in c["_rows"]] if len(c["_rows"]) > 1 else None)
+            for a in [x for r in c["_rows"] for x in r.get("evidence_awards") or []]:
                 cid = f"contract:{a['id']}"
                 g.entity(cid, "contract", a.get("what") or f"Announced award {a['id']}", record_id=a["id"],
                          date=a.get("date"), value=a.get("value"), source="announcement", what=a.get("what") or None)
                 g.rel(oid, "awarded", cid, "confirmed", "announcement", shared=bool(a.get("shared")))
                 g.rel(cid, "tagged", tid, "inferred", "tech_rule")
-            for p in c.get("evidence_patents") or []:
-                pid = f"patent:{p['doc_id']}"
-                g.entity(pid, "patent", p["title"], doc_id=p["doc_id"], year=p.get("year"))
-                g.rel(oid, "holds", pid, "confirmed", "uspto_owner")
-                g.rel(pid, "tagged", tid, "inferred", "tech_rule")
-                for rx, bid in GOV_BRANCH:
-                    if rx.search(c["name"]):
-                        g.rel(pid, "owned_by", bid, "confirmed", "gov_owner")
+            for r in c["_rows"]:
+                for p in r.get("evidence_patents") or []:
+                    pid = f"patent:{p['doc_id']}"
+                    g.entity(pid, "patent", p["title"], doc_id=p["doc_id"], year=p.get("year"))
+                    g.rel(oid, "holds", pid, "confirmed", "uspto_owner")
+                    g.rel(pid, "tagged", tid, "inferred", "tech_rule")
+                    for rx, bid in GOV_BRANCH:
+                        if rx.search(r["name"]):
+                            g.rel(pid, "owned_by", bid, "confirmed", "gov_owner")
         for a in t.get("recent_awards", []):
             cid = f"contract:{a['id']}"
             e = g.entity(cid, "contract", a.get("what") or f"Announced award {a['id']}", record_id=a["id"],
@@ -284,6 +312,20 @@ def add_specifics(g: Graph, orgs: Orgs, spec: dict) -> None:
             for nm in a.get("companies", []):
                 g.rel(orgs.resolve(nm, "contract announcement"), "awarded", cid, "confirmed", "announcement",
                       shared=len(a.get("companies", [])) > 1)
+
+
+def add_portfolio(g: Graph, orgs: Orgs, rep: dict) -> int:
+    """Each covered company's whole patent portfolio (all US filings, any assignee position, matched with the cohort
+    rules; backend/industrial_base/portfolio.py). The graph's patent *records* are only the defense-core
+    applications that match a technology rule, which for software and autonomy firms is often none; this is the
+    company-level total those records are a sample of. Returns the number of organizations given a portfolio."""
+    pf = rep.get("portfolio") or {}
+    n = 0
+    for c in pf.get("companies", []):
+        oid = orgs.resolve(c["name"], "research report: patent portfolio")
+        g.entities[oid]["portfolio"] = {**{k: c.get(k) for k in PORTFOLIO_FIELDS}, "years": pf.get("years")}
+        n += 1
+    return n
 
 
 def add_report(g: Graph, orgs: Orgs, rep: dict) -> None:
@@ -564,6 +606,7 @@ def build(report: dict, specifics: dict, snapshot: Path | None = None) -> dict:
     add_reference(g, orgs)
     add_specifics(g, orgs, specifics)
     add_report(g, orgs, report)
+    with_portfolio = add_portfolio(g, orgs, report)
     added = add_snapshot(g, orgs, snapshot) if snapshot and snapshot.exists() else []
     add_missions(g)
     orgs.finish()
@@ -595,18 +638,21 @@ def build(report: dict, specifics: dict, snapshot: Path | None = None) -> dict:
         "levels": LEVELS,
         "basis": {k: {"text": v[0], "source": v[1]} for k, v in BASIS.items()},
         "counts": {"entities": dict(counts), "relations": len(g.rels), "by_level": dict(lv)},
-        "coverage": coverage(bool(added)),
+        "coverage": coverage(bool(added), bool(with_portfolio)),
         "findings": findings(report),
         "entities": ents,
         "relations": list(g.rels.values()),
     }
 
 
-def coverage(with_snapshot: bool) -> list[str]:
+def coverage(with_snapshot: bool, with_portfolio: bool = True) -> list[str]:
     out = [
         "Contract and patent records in this graph are the source records behind the technology and research views "
         "(up to 10 per company and technology), not every DoD award or patent. Full company totals are on the company "
         "record pages.",
+        "Patent records here are defense-core published applications (DoD-funded, DoD-owned or a military CPC class) "
+        "that match a technology keyword rule. A company with no patent records here can still hold many patents: "
+        "its whole portfolio (all filings) is shown on the organization page when the research report includes it.",
         "Contract values are announced values (often ceilings), not spending; obligations come from USAspending/FPDS.",
         "Other Transaction performers behind consortium managers (ATI, NSTXL and others) are not visible.",
         "Subcontract visibility is limited to subawards the prime reported (FSRS).",
@@ -617,6 +663,9 @@ def coverage(with_snapshot: bool) -> list[str]:
         out.append("Agency and branch links are partial in this build: the buying agency of each award, and DoD "
                    "customers of the neo-primes, are added when the graph is built from a static API export "
                    "(--snapshot).")
+    if not with_portfolio:
+        out.append("Company patent portfolios (all filings of the primes, neo-primes and scaled entrants) are not in "
+                   "this build: the research report predates them. Run ib-report, then ontology-build.")
     return out
 
 

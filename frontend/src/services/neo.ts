@@ -30,7 +30,7 @@ export interface NeoCompanyDetail {
     ceiling: number | null; type_of_agreement: string | null; fpds_url: string | null }[]
   agencies: { agency: string; amount: number | null; n: number }[]
   announced: { id: number; date: string; what: string; value: number | null; missions: string[] | null }[]
-  patents_by_year: { kind: string; y: number; n: number }[]
+  patents_by_year: { kind: string; y: number; n: number; defense_core: number }[]
   mission_names: Record<string, string>
 }
 export interface NeoPriorities {
