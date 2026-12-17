@@ -343,3 +343,20 @@ def _gov_applicants_pv(conn) -> int:
 
 
 STEPS["gov_applicants"] = [("patents.gov_applicants (PatentsView)", None, _gov_applicants_pv)]
+
+
+def _applicants():
+    """Organization applicants of every document (patents.applicants). Since the AIA the owning company is often
+    named only as applicant; company patent pages use these next to assignees (patents-flags matches them)."""
+    for kind, table, idcol in (("g", "g_applicant_not_disambiguated", "patent_id"),
+                               ("p", "pg_applicant_not_disambiguated", "pgpub_id")):
+        seen = set()
+        for r in rows(table):
+            org = (r.get("raw_applicant_organization") or "").strip()
+            seq = int(r.get("applicant_sequence") or 0)
+            if org and (kind, r[idcol], seq) not in seen:
+                seen.add((kind, r[idcol], seq))
+                yield (kind, r[idcol], seq, org, "patentsview")
+
+
+STEPS["applicants"] = [("patents.applicants", ["kind", "doc_id", "seq", "organization", "source"], _applicants)]

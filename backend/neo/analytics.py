@@ -183,12 +183,15 @@ def _company(s, key):
         join companies c on c.id = ac.company_id left join companies p on p.id = c.parent_company_id
         where {AWARD_FILTER} and coalesce(p.canonical_name, c.canonical_name) ~* :n
         order by a.announcement_date desc limit 30""", n=names)
-    # Every document with the company among its owners (any assignee position, any patent class), matched with
+    # Every document with the company among its owners (any assignee or organization-applicant position, any patent
+    # class; since the AIA the owner is often named only as applicant), matched with
     # the same name pattern as its announcements. patents.doc_flags holds only defense-flagged documents and its
     # first-listed owner, which left firms that patent outside military classes (most neo-primes) with none.
     own = """with own as (
         select distinct a.kind, a.doc_id from patents.assignees a
-        where a.assignee_type in (2, 3) and coalesce(a.raw_organization, a.organization) ~* :n)"""
+        where a.assignee_type in (2, 3) and coalesce(a.raw_organization, a.organization) ~* :n
+        union
+        select ap.kind, ap.doc_id from patents.applicants ap where ap.organization ~* :n)"""
     patents = _rows(s, own + """
         select own.kind, extract(year from d.filing_date)::int y, count(*) n,
                count(*) filter (where coalesce(f.dod_funded or f.dod_owned or f.defense_cpc_core, false)) defense_core

@@ -1,6 +1,6 @@
 # Patent ↔ company linkage audit
 
-Date: 2026-12-14. Trigger: the Anduril organization page shows no patents.
+Date: 2026-12-14, second round 2026-12-17. Trigger: the Anduril organization page shows no patents; then other organizations still showing 0.
 
 ## Summary
 
@@ -76,17 +76,89 @@ second-listed owner. It also has 1 published application.
 - **Tests.** Four new tests: graph merge sums, portfolio attachment and missing-portfolio note, neo-pattern bridge
   without false merges, and order-independent owner merge. All 170 tests pass with a database (136 without).
 
+## Second round (2026-12-17): organizations still showing 0
+
+After the first round, many organization pages still showed 0 patents for firms that plainly have them. The graph
+was internally consistent, so the zeros came from what the graph was given, not from how it was built. Four causes:
+
+1. **No portfolio for most organizations.** Only the report's covered companies could get a whole-portfolio count,
+   and the committed `report.json` predates that section. Every other organization fell back to defense-core,
+   technology-matched records, which is 0 for most commercial firms.
+   **Fix:** `backend/patents/org_portfolios.py` reads the PatentsView release directly (Zenodo record 15783125). It
+   resolves every owner name with the same `classify()` rules as the graph and writes
+   `storage/ontology/org_patents.json`. The graph builder attaches that file to every organization; organizations
+   with no filings get an observed 0. Inventions are counted once per application, so a grant and its published
+   application are one invention.
+2. **Applicant-only filings were invisible.** Since the America Invents Act (2012), a company is often named only as
+   the *applicant* on a published application. PatentsView fills the assignee on only about a third of
+   applications. Anduril's disambiguated application-assignee rows: **0**.
+   **Fix:** organization applicants are an owner source in `org_portfolios`. In the database path, a new
+   `patents.applicants` table and `patents.applicant_company_match` (migration `d4b7e1a9c3f5`, filled by
+   `patents-load --steps applicants` and `patents-flags`) feed the company list, the profile and the neo-prime
+   detail. Anduril went from 34 to 64 inventions.
+3. **Name rules captured unrelated firms.** Running the cohort and neo-prime patterns over every owner name
+   (about 600k distinct names) turned up false matches. These were inflating some firms and, in the per-organization
+   view, would have moved other firms' patents onto defense primes:
+
+   | Rule | Wrongly captured (examples) |
+   |---|---|
+   | Parsons | Parsons Extreme Golf (Parsons fell from 804 to 30 inventions) |
+   | SAIC | SAIC Motor, SAIC-GM |
+   | RTX | RTX A/S, RTX Telecom, Uniroyal Goodrich Tire, Penn United Technologies |
+   | Leonardo DRS | DRS Vascular, DRS Medical, "Drs." (doctors) in owner names |
+   | Boeing / GD | InSitu Therapeutics, Insitu Foods, Gulfstream Home & Garden |
+   | BAE / Kratos / CACI | BAE Industries, Kratos Analytical, CACI Microlift |
+   | Neo-primes | Shield Air Solutions, Epirus Biopharmaceuticals, Joby Photo, Wistaria (Istari), NeroSearch, Lemach, Forterra Pipe, Ursa Major Media, Greyscale AI and Siscale AI (Scale AI), Red Catalpa (Red Cat) |
+
+   **Fix:** tightened patterns in `config/company_cohorts.yaml` and `config/neo_primes.yaml`, with a regression test
+   listing each false match and the right names that must still match. One genuine miss was found as well:
+   "Northrup Grumman" (misspelled) now goes to Northrop Grumman.
+4. **Legal-name variants of graph organizations.** "Oceaneering International, Inc." versus graph name "Oceaneering",
+   or "The Henry M. Jackson Foundation for the Advancement of Military Medicine" versus "Henry M. Jackson
+   Foundation". **Fix:** a graph name can claim an owner name it prefixes. Two guards apply. The graph name must be
+   distinctive (the contractor prefix rule, or one brand-like word of 8+ letters). Every extra word in the owner
+   name must be a legal form, an IP-holding or research-arm word, or a place ("Microsoft Technology Licensing",
+   "Keysight Technologies Singapore Holdings"). An audit of the 80 organizations this rule first credited found
+   look-alikes: Aardvark Medical, Surefire Medical, Delphinus Medical, General Hospital Supply, General Hospital of
+   Chinese PLA, Ursa Major Media, Active Air Pet Crates, Integration Associates. The second guard removes them.
+
+**Result in the committed graph:** 527 of 851 organizations now have a filings count. Selected organizations
+(inventions / granted / defense-core):
+
+| Organization | Before | After |
+|---|---|---|
+| Anduril | 0 | 64 / 34 / 6 |
+| Palantir | 0 | 1,779 |
+| Skydio | 0 | 232 / 133 / 0 |
+| Joby Aviation | 0 | 178 |
+| SpaceX | 0 | 146 / 106 / 0 |
+| Northrop Grumman | defense-core sample | 1,449 / 1,275 / 116 |
+| Parsons | 804 (wrong) | 30 |
+
+**Organizations that still show 0** (324). Most are small contractors and service firms that have never filed.
+Seven are neo-primes with nothing published through the end of the PatentsView release (2024): Castelion, Overland
+AI, Neros, Hermeus, Picogrid, Saronic and Second Front. The rest of the zeros fall into three groups:
+- **Filing after the release.** Applications publish 18 months after filing, so 2024–2026 filings are not in the
+  data yet.
+- **Filed under a parent or sister entity.** For example, Astroscale US's filings are under Astroscale Japan, Israel
+  or Holdings. Amazon Web Services files as Amazon Technologies. These are not merged, to keep the original-owner
+  view and avoid crediting parents with subsidiaries.
+- **Legal name differs from the contract name.** For example, "Hadrian Manufacturing Inc." may be Hadrian, but it
+  was not confirmed, so it is not linked.
+
 ## Not fixed here (and why)
 
-1. **The committed static data cannot show Anduril's portfolio yet.** Regenerating it needs the PatentsView
-   database, which is not in this repository and could not be downloaded here (Zenodo is not reachable from this
-   environment, and the PatentsView S3 bucket returns 403). Run on the machine that has the database:
+1. **The database-backed pages need a re-run.** The static graph is regenerated and committed. The company list,
+   company profile and neo-prime detail read PostgreSQL, so run this on the machine that has the database:
    ```powershell
-   python -m backend.cli patents-flags        # re-match assignees (adds neo_pattern matches)
-   python -m backend.tech.specifics           # specifics with the owner-key fixes
-   python -m backend.cli ib-report            # adds the portfolio section to report.json
-   python -m backend.cli ontology-build       # attaches portfolios to organizations
-   python scripts/export_static.py            # static deployment
+   alembic upgrade head                                  # patents.applicants + applicant_company_match
+   python -m backend.cli patents-load --steps applicants # organization applicants from PatentsView
+   python -m backend.cli patents-flags                   # re-match assignees and applicants
+   python -m backend.tech.specifics                      # specifics with the owner-key fixes
+   python -m backend.cli ib-report                       # adds the portfolio section to report.json
+   python -m backend.patents.org_portfolios              # org_patents.json (needs the PatentsView files)
+   python -m backend.cli ontology-build                  # attaches portfolios to organizations
+   python scripts/export_static.py                       # static deployment
    ```
 2. **Technology pages count defense-core applications only.** This is deliberate: those pages measure defense
    invention. A firm with no defense-core filings in a technology still shows 0 patents there.

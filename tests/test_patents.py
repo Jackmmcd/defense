@@ -150,3 +150,101 @@ def test_neo_prime_patterns_bridge_legal_name_variants():
     assert rules["rocket lab"] == (68, 68, True)          # announcement-eligible company wins over the OT-only one
     assert rules["saronic"] == (900, 900, False)           # OT-only: stored with an ot_ method
     assert not any(t[0] == 5 for t in rules.values())     # "Shield Technologies" is not Shield AI
+
+
+def _zip(path, header, rows):
+    import zipfile
+    body = "\t".join(f'"{h}"' for h in header) + "\n" + "".join("\t".join(f'"{v}"' for v in r) + "\n" for r in rows)
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr(path.stem, body)
+
+
+def test_org_portfolios_count_every_filing_by_graph_org(tmp_path, monkeypatch):
+    """All filings count (any class, any owner position); an application and its grant are one invention; owner
+    names resolve to graph organizations with the graph's own rule; defense-core and title-matched technology
+    counts are subsets."""
+    from backend.patents import load, org_portfolios as op
+    monkeypatch.setattr(load, "RAW", tmp_path)
+    monkeypatch.setattr(op, "RAW", tmp_path)
+    A = ["assignee_sequence", "assignee_id", "disambig_assignee_individual_name_first",
+         "disambig_assignee_individual_name_last", "disambig_assignee_organization", "assignee_type", "location_id"]
+    _zip(tmp_path / "g_assignee_disambiguated.tsv.zip", ["patent_id"] + A, [
+        ["11000001", "0", "a", "", "", "Anduril Industries, Inc.", "2", ""],
+        ["11000002", "0", "u", "", "", "Some University", "2", ""],
+        ["11000002", "1", "a", "", "", "Anduril Industries, Inc.", "2", ""],
+        ["11000003", "0", "x", "", "", "Unrelated Widgets LLC", "2", ""]])
+    _zip(tmp_path / "pg_assignee_disambiguated.tsv.zip", ["pgpub_id"] + A, [
+        ["20200000001", "0", "a", "", "", "ANDURIL INDUSTRIES, INC.", "2", ""],      # published version of 11000001
+        ["20230000009", "0", "a", "", "", "Anduril Industries, Inc.", "2", ""]])
+    AP = ["applicant_sequence", "raw_applicant_name_first", "raw_applicant_name_last", "raw_applicant_organization",
+          "applicant_type", "applicant_designation", "rawlocation_id"]
+    _zip(tmp_path / "g_applicant_not_disambiguated.tsv.zip", ["patent_id"] + AP, [])
+    _zip(tmp_path / "pg_applicant_not_disambiguated.tsv.zip", ["pgpub_id"] + AP, [      # owner named only as applicant
+        ["20240000077", "0", "", "", "ANDURIL INDUSTRIES, INC.", "applicant", "assignee", ""]])
+    _zip(tmp_path / "g_application.tsv.zip", ["application_id", "patent_id", "patent_application_type", "filing_date",
+                                              "series_code", "rule_47_flag"],
+         [["16000001", "11000001", "16", "2019-03-01", "16", "0"], ["16000002", "11000002", "16", "2020-03-01", "16", "0"],
+          ["16000003", "11000003", "16", "2020-03-01", "16", "0"]])
+    _zip(tmp_path / "g_patent.tsv.zip", ["patent_id", "patent_type", "patent_date", "patent_title", "num_claims", "withdrawn"],
+         [["11000001", "utility", "2021-01-01", "Counter-drone interceptor system", "10", "0"],
+          ["11000002", "utility", "2022-01-01", "Perception model", "10", "0"],
+          ["11000003", "utility", "2022-01-01", "Widget", "10", "0"]])
+    _zip(tmp_path / "pg_published_application.tsv.zip", ["pgpub_id", "application_id", "filing_date", "application_title"],
+         [["20200000001", "16/000001", "2019-03-01", "Counter-drone interceptor system"],
+          ["20230000009", "17/000009", "2022-05-01", "Autonomous underwater vehicle"],
+          ["20240000077", "18000077", "2023-01-01", "Drone swarm coordination"]])
+    _zip(tmp_path / "g_cpc_at_issue.tsv.zip", ["patent_id", "cpc_sequence", "cpc_group"], [["11000001", "0", "F41H11/02"]])
+    _zip(tmp_path / "pg_cpc_at_issue.tsv.zip", ["pgpub_id", "cpc_sequence", "cpc_group"], [])
+    for k, idc in (("g", "patent_id"), ("pg", "pgpub_id")):
+        _zip(tmp_path / f"{k}_gov_interest_org.tsv.zip", [idc, "gi_organization_id", "fedagency_name", "level_one"], [])
+    res = op.compute({"org:anduril", "org:some-university"})
+    a = res["orgs"]["org:anduril"]
+    assert a["inventions"] == 4 and a["granted"] == 2 and a["defense_core"] == 1
+    assert a["tech"]["counter_uas"] == 1 and a["tech"]["uuv"] == 1
+    assert "org:some-university" in res["orgs"] and len(res["orgs"]) == 2   # unrelated owners are not graph orgs
+    assert sum(a["by_year"]) == 4 and a["first_filing_year"] == 2019
+
+
+def test_graph_names_claim_owner_names_they_distinctively_prefix():
+    from backend.patents.org_portfolios import by_prefix, prefix_eligible, prefix_map
+    pm = prefix_map({k: f"org:{k}" for k in ["HENRY M JACKSON FOUNDATION", "OCEANEERING", "EPSILON", "CUBIC DEFENSE",
+                                                 "AARDVARK", "GENERAL HOSPITAL", "MICROSOFT", "INTEGRATION"]})
+    assert by_prefix("The Henry M. Jackson Foundation for the Advancement of Military Medicine, Inc.", pm) \
+        == "org:HENRY M JACKSON FOUNDATION"
+    assert by_prefix("Oceaneering International, Inc.", pm) == "org:OCEANEERING"
+    assert by_prefix("Epsilon Systems Inc", pm) is None            # short single word: never a prefix
+    assert by_prefix("Cubic Corporation", pm) is None              # a parent is not claimed by its subsidiary's name
+    assert by_prefix("Lockheed Martin Aeronautics", pm) is None     # known firms keep their configured group
+    assert not prefix_eligible("SYSTEMS")
+    # owner words beyond the graph name must be corporate, IP-holding or geographic, or it is another firm
+    assert by_prefix("Microsoft Technology Licensing, LLC", pm) == "org:MICROSOFT"
+    assert by_prefix("The General Hospital Corporation d/b/a Massachusetts General Hospital", pm) == "org:GENERAL HOSPITAL"
+    for other in ["Aardvark Medical, Inc.", "General Hospital Supply Corporation", "GENERAL HOSPITAL OF CHINESE PLA",
+                  "Microsoft Mobile Oy", "Integration Technology Limited"]:
+        assert by_prefix(other, pm) is None, other
+
+
+def test_cohort_patterns_do_not_capture_unrelated_firms():
+    """False matches found in the patent owner audit (reports/patent_linkage_audit.md) stay fixed."""
+    from backend.industrial_base.cohorts import classify
+    wrong = {"PARSONS EXTREME GOLF, LLC": "Parsons", "Wistaria Trading Ltd": "Istari", "SAIC MOTOR CORPORATION LIMITED": "SAIC",
+             "Shield Air Solutions, Inc.": "Shield AI", "Epirus Biopharmaceuticals, Inc.": "Epirus", "Joby Photo, Inc.": "Joby Aviation",
+             "Lemach Industries Limited": "Mach Industries", "NeroSearch A/S": "Neros", "RTX A/S": "RTX (Raytheon)",
+             "The Uniroyal Goodrich Tire Company": "RTX (Raytheon)", "InSitu Therapeutics, Inc.": "Boeing",
+             "Gulfstream Home & Garden, Inc.": "General Dynamics", "DRS Vascular, Inc.": "Leonardo DRS",
+             "Drs. Solutions, LLC": "Leonardo DRS", "KRATOS ANALYTICAL LIMITED": "Kratos", "BAE INDUSTRIES, INC.": "BAE Systems",
+             "FORTERRA PIPE & PRECAST, LLC": "Forterra (Robotic Research)", "URSA Major Media, Inc.": "Ursa Major",
+             "Greyscale AI": "Scale AI", "Siscale AI INC.": "Scale AI", "RED CATALPA LIMITED": "Teal Drones (Red Cat)"}
+    for name, group in wrong.items():
+        assert classify(name).group != group, name
+    right = {"Parsons Corporation": "Parsons", "Istari Digital, Inc.": "Istari", "Science Applications International Corp": "SAIC",
+             "SAIC Gemini Inc": "SAIC", "Shield AI, Inc.": "Shield AI", "Epirus, Inc.": "Epirus", "JOBY AERO, INC.": "Joby Aviation",
+             "Mach Industries Inc": "Mach Industries", "Neros Technologies": "Neros", "RTX Corporation": "RTX (Raytheon)",
+             "Goodrich Corporation": "RTX (Raytheon)", "INSITU, INC.": "Boeing", "Gulfstream Aerospace Corporation": "General Dynamics",
+             "DRS Network & Imaging Systems LLC": "Leonardo DRS", "Leonardo DRS, Inc.": "Leonardo DRS",
+             "Kratos Defense & Security Solutions": "Kratos", "BAE Systems Land & Armaments L.P.": "BAE Systems",
+             "Robotic Research OpCo, LLC": "Forterra (Robotic Research)", "Ursa Major Technologies Inc": "Ursa Major",
+             "Northrup Grumman": "Northrop Grumman", "Scale AI, Inc.": "Scale AI",
+             "Red Cat Holdings, Inc.": "Teal Drones (Red Cat)"}
+    for name, group in right.items():
+        assert classify(name).group == group, name

@@ -123,19 +123,14 @@ def match_contractors(session: Session) -> int:
         else:
             log.warning("alias target %r not found in companies", target)
     neo_rules = _neo_rules(by_key, ot_key)
-    orgs = session.execute(text("""
-        select assignee_id, min(organization) from patents.assignees
-        where organization is not null and assignee_id is not null and assignee_type in (2, 3)
-        group by 1""")).all()
-    rows = []
-    for aid, org in orgs:
+
+    def match(org: str) -> tuple[tuple | None, str]:
         key = normalize_company_name(re.sub(r"\s*\(.*?\)\s*", " ", org)).match_key or ""
         hit, method = by_name(key, by_key, prefix_keys)
         if not hit:
             for rx, (cid, grp) in aliases:
                 if rx.search(key):
-                    hit, method = (cid, grp, 0), "config_alias"
-                    break
+                    return (cid, grp, 0), "config_alias"
         if not hit:
             hit, method = by_name(key, ot_key, ot_prefix)
             method = "ot_" + method
@@ -144,14 +139,34 @@ def match_contractors(session: Session) -> int:
             # bridges legal-name variants the exact key misses ("ROCKET LAB USA" vs "ROCKET LAB NATIONAL SECURITY")
             for rx, (cid, grp, ann_ok) in neo_rules:
                 if rx.search(org):
-                    hit, method = (cid, grp, 0), "neo_pattern" if ann_ok else "ot_neo_pattern"
-                    break
+                    return (cid, grp, 0), "neo_pattern" if ann_ok else "ot_neo_pattern"
+        return hit, method
+
+    orgs = session.execute(text("""
+        select assignee_id, min(organization) from patents.assignees
+        where organization is not null and assignee_id is not null and assignee_type in (2, 3)
+        group by 1""")).all()
+    rows = []
+    for aid, org in orgs:
+        hit, method = match(org)
         if hit:
             rows.append({"a": aid, "o": org, "c": hit[0], "g": hit[1], "m": method})
     session.execute(text("TRUNCATE patents.assignee_company_match"))
     if rows:
         session.execute(text("insert into patents.assignee_company_match (assignee_id, organization, company_id, "
                              "group_company_id, match_method) values (:a, :o, :c, :g, :m)"), rows)
+    # organization applicants (company pages only; research owner definitions use assignees)
+    if session.execute(text("select to_regclass('patents.applicants') is not null")).scalar():
+        app_rows = []
+        for (org,) in session.execute(text("select distinct organization from patents.applicants")):
+            hit, method = match(org)
+            if hit:
+                app_rows.append({"o": org, "c": hit[0], "g": hit[1], "m": method})
+        session.execute(text("TRUNCATE patents.applicant_company_match"))
+        if app_rows:
+            session.execute(text("insert into patents.applicant_company_match (organization, company_id, group_company_id, "
+                                 "match_method) values (:o, :c, :g, :m)"), app_rows)
+        log.info("matched %d applicant organization names", len(app_rows))
     log.info("matched assignees by method: %s", {m: sum(r["m"] == m for r in rows) for m in {r["m"] for r in rows}})
     session.commit()
     return len(rows)

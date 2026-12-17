@@ -19,18 +19,18 @@ version: 2026.1
 
 traditional:
   - {name: Lockheed Martin, pattern: '\blockheed\b|\bsikorsky\b'}
-  - {name: RTX (Raytheon), pattern: '\braytheon\b|\brtx\b|\bpratt (&|and) whitney\b|\bcollins aerospace\b|\bunited technologies\b|\bgoodrich\b|\bhamilton sundstrand\b'}
-  - {name: Boeing, pattern: '\bboeing\b|\binsitu\b'}
-  - {name: General Dynamics, pattern: '\bgeneral dynamics\b|\belectric boat\b|\bbath iron works\b|\bnassco\b|\bnational steel and shipbuilding\b|\bgulfstream\b'}
-  - {name: Northrop Grumman, pattern: '\bnorthrop\b'}
+  - {name: RTX (Raytheon), pattern: '\braytheon\b|^rtx\b(?! (a/s|telecom))|\bpratt (&|and) whitney\b|\bcollins aerospace\b|(?<!penn )\bunited technologies\b|(?<!uniroyal )(?<!gould & )(?<!aku-)\bgoodrich\b(?! tire)|\bhamilton sundstrand\b'}
+  - {name: Boeing, pattern: '\bboeing\b|^insitu(,? inc\.?)?$'}
+  - {name: General Dynamics, pattern: '\bgeneral dynamics\b|^electric boat\b|\bbath iron works\b|\bnassco\b|\bnational steel and shipbuilding\b|\bgulfstream aerospace\b'}
+  - {name: Northrop Grumman, pattern: '\bnorthrop\b|\bnorthrup grumman\b'}
   - {name: L3Harris, pattern: '\bl-?3\b|\bl3harris\b|\bharris corp|\bharris global\b'}
   - {name: Huntington Ingalls, pattern: '\bhuntington ingalls\b|\bnewport news shipbuilding\b'}
-  - {name: BAE Systems, pattern: '\bbae\b|\bbritish aerospace\b'}
+  - {name: BAE Systems, pattern: '\bbae\b(?! (industries|batterien))|\bbritish aerospace\b'}
   - {name: General Atomics, pattern: '\bgeneral atomics\b'}
   - {name: Leidos, pattern: '\bleidos\b'}
-  - {name: SAIC, pattern: '\bscience applications international\b|\bsaic\b'}
+  - {name: SAIC, pattern: '\bscience applications international\b|(?<!sindera )\bsaic\b(?![ -](motor|gm\b|general motors|innovative))'}
   - {name: Booz Allen Hamilton, pattern: '\bbooz allen\b'}
-  - {name: CACI, pattern: '\bcaci\b'}
+  - {name: CACI, pattern: '\bcaci\b(?! microlift)'}
   - {name: Honeywell, pattern: '\bhoneywell\b'}
   - {name: Textron, pattern: '\btextron\b|\bbell helicopter\b|\bbell textron\b|\baai corp'}
   - {name: Oshkosh, pattern: '\boshkosh\b'}
@@ -38,15 +38,15 @@ traditional:
   - {name: Rolls-Royce, pattern: '\brolls[- ]royce\b'}
   - {name: Sierra Nevada, pattern: '\bsierra nevada\b'}
   - {name: KBR, pattern: '\bkbr\b|\bkellogg brown\b|\bwyle\b'}
-  - {name: Parsons, pattern: '\bparsons\b'}
+  - {name: Parsons, pattern: '^(the )?parsons (corp|government|infrastructure|technical|transportation|environment|advanced|services|engineering|energy (&|and) chemicals|parsons)|\bralph m\.? parsons\b'}
   - {name: Amentum, pattern: '\bamentum\b|\bdyncorp\b|\bpae\b|\bvectrus\b|\bv2x\b'}
   - {name: Peraton, pattern: '\bperaton\b|\bperspecta\b|\bharris it services\b'}
   - {name: Teledyne, pattern: '\bteledyne\b'}
   - {name: Curtiss-Wright, pattern: '\bcurtiss[- ]wright\b'}
   - {name: Elbit Systems of America, pattern: '\belbit\b'}
-  - {name: Leonardo DRS, pattern: '\bleonardo\b|\bdrs\b'}
+  - {name: Leonardo DRS, pattern: '(?<!la )\bleonardo\b(?! (cammilli|investments|solutions))|\bdrs\b(?!\.)(?! (medical|vascular|infusion|digitale|drag|& wahl))'}
   - {name: Mercury Systems, pattern: '\bmercury systems\b'}
-  - {name: Kratos, pattern: '\bkratos\b'}
+  - {name: Kratos, pattern: '\bkratos\b(?! (analytical|norway))'}
   - {name: AeroVironment, pattern: '\baerovironment\b'}
   - {name: Ball Aerospace, pattern: '\bball aerospace\b'}
 

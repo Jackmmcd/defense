@@ -183,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
     pd.add_argument("--workers", type=int, default=1, help="parallel downloads (Zenodo throttles bursts; keep at 1)")
 
     pl = sub.add_parser("patents-load", help="load downloaded patent tables into the patents schema (offline)")
-    pl.add_argument("--steps", nargs="*", choices=["gov", "titles", "documents", "cpc", "assignees", "raw_names", "gov_applicants"])
+    pl.add_argument("--steps", nargs="*", choices=["gov", "titles", "documents", "cpc", "assignees", "raw_names", "gov_applicants", "applicants"])
     pl.add_argument("--force", action="store_true", help="allow truncating steps when weekly USPTO data is loaded")
     sub.add_parser("patents-flags", help="match contractors and build defense flags/topics per patent document")
     pb = sub.add_parser("patents-bulk", help="download and load USPTO weekly XML (2025+; needs USPTO_API_KEY)")

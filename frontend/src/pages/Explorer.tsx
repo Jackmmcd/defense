@@ -227,7 +227,8 @@ function orgMetrics(o: Ontology, e: Entity) {
     m = {
       techs: act.length, areas: [...areaSet].filter(Boolean).length,
       contracts: recs.filter((x) => x.e.type === 'contract').length, otas: recs.filter((x) => x.e.type === 'ota').length,
-      patents: recs.filter((x) => x.e.type === 'patent').length,
+      // the whole portfolio when the build has it; otherwise the defense-core records in the graph
+      patents: e.portfolio?.inventions ?? recs.filter((x) => x.e.type === 'patent').length,
       degree: e.degree,
       confirmed: [...(o.out.get(e.id) ?? []), ...(o.inn.get(e.id) ?? [])].filter((r) => r.l === 'confirmed').length,
     }
@@ -251,7 +252,7 @@ function metrics(o: Ontology, e: Entity): Record<string, number> {
 
 // Human labels and formats for the metrics shown in Preview and Compare.
 const METRIC_LABEL: Record<string, string> = {
-  techs: 'Technologies', areas: 'Tech areas', contracts: 'Contract records', otas: 'OT records', patents: 'Patent records',
+  techs: 'Technologies', areas: 'Tech areas', contracts: 'Contract records', otas: 'OT records', patents: 'Patents',
   confirmed: 'Confirmed links', value: 'Value', growth: 'Value growth', surge: 'Patent surge', orgs: 'Organizations',
   new: 'New entrants', records: 'Records', year: 'Year',
 }

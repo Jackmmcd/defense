@@ -738,12 +738,19 @@ last investigation.
   evidence awards and patents for each technology, the directed-energy pilot, and named leaders.
   Totals and shares (the 48%, HHI, top-N) come from the full report and are labelled as such.
   Record counts on entity pages are counts **in this graph**.
-- **Patent records are a defense-core sample.** An organization's patent records are its defense-core
-  applications that match a technology rule, so a company can hold hundreds of patents and have
-  none here. Covered companies (primes, neo-primes, scaled entrants) carry their whole portfolio
-  (all filings, from the report's `portfolio` section) on the organization page. The committed
-  `report.json` predates that section: run `ib-report`, then `ontology-build`. Until then the
-  page says the portfolio is missing instead of implying zero patents.
+- **Patent records are a defense-core sample; portfolios are the totals.** An organization's patent
+  records are its defense-core applications that match a technology rule, so a company can hold
+  hundreds of patents and have none there. Every organization also carries its whole portfolio
+  (all US filings since 2010, any class, any owner position) from `storage/ontology/org_patents.json`,
+  built offline from the PatentsView files with the graph's own organization rule:
+  `python -m backend.patents.org_portfolios` (needs `patents-download` of the assignee, application,
+  patent, CPC-at-issue and government-interest tables; no database), then `ontology-build`.
+  Owners are assignees **and organization applicants** (post-2012 applications often name the
+  company only as applicant). A graph name claims an owner name it prefixes only when the extra
+  words are legal forms, IP/research arms or places ("Microsoft Technology Licensing"), never
+  another business line ("Aardvark Medical").
+  Technology tables show patents as *defense-core / all*, where *all* counts the organization's
+  filings whose title matches the technology rule (a floor: titles only).
 - **Organizations are merged before counting.** When several printed names resolve to one
   organization in a technology (spellings of the Navy, Goodrich under RTX), their counts are
   summed into one relation (`merged_names` lists them).

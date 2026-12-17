@@ -50,6 +50,7 @@ CONFIG = ROOT / "config"
 REPORT = ROOT / "storage" / "research" / "report.json"
 SPECIFICS = ROOT / "storage" / "tech" / "specifics.json"
 OUT = ROOT / "storage" / "ontology" / "ontology.json"
+ORG_PATENTS = ROOT / "storage" / "ontology" / "org_patents.json"   # backend/patents/org_portfolios.py
 VERSION = "2026.12"
 AWARD_SHARDS = 1024              # must match scripts/export_static.py
 
@@ -108,7 +109,7 @@ ADDITIVE = ("awards", "awards_recent", "awards_sole", "value", "value_recent", "
 # Per-company fields of the patent portfolio (research report section "portfolio") copied onto org entities.
 PORTFOLIO_FIELDS = ("inventions", "by_year", "granted", "defense_core", "defense_core_share", "dod_funded",
                     "first_filing_year", "per_active_year", "growth_pct", "cpc_subclasses", "top_areas",
-                    "matched_names")
+                    "matched_names", "recent")
 GOV_BRANCH = [(re.compile(r"secretary of (the )?army|\bdepartment of the army\b", re.I), "branch:usa"),
               (re.compile(r"secretary of (the )?navy|\bdepartment of the navy\b", re.I), "branch:usn"),
               (re.compile(r"secretary of (the )?air force|\bdepartment of the air force\b", re.I), "branch:usaf")]
@@ -314,17 +315,39 @@ def add_specifics(g: Graph, orgs: Orgs, spec: dict) -> None:
                       shared=len(a.get("companies", [])) > 1)
 
 
-def add_portfolio(g: Graph, orgs: Orgs, rep: dict) -> int:
-    """Each covered company's whole patent portfolio (all US filings, any assignee position, matched with the cohort
-    rules; backend/industrial_base/portfolio.py). The graph's patent *records* are only the defense-core
-    applications that match a technology rule, which for software and autonomy firms is often none; this is the
-    company-level total those records are a sample of. Returns the number of organizations given a portfolio."""
-    pf = rep.get("portfolio") or {}
+def add_portfolio(g: Graph, orgs: Orgs, rep: dict, org_patents: dict | None = None) -> int:
+    """Each organization's whole patent portfolio (all US filings, any assignee position). The graph's patent
+    *records* are only the defense-core applications that match a technology rule, which for software and autonomy
+    firms is often none; the portfolio is the company-level total those records are a sample of.
+
+    Sources, in order: storage/ontology/org_patents.json (every organization in the graph, from the PatentsView files:
+    backend/patents/org_portfolios.py), then the research report's portfolio section (covered companies only) for
+    organizations the file does not cover. Each technology link also gets `patents_all`: the organization's filings,
+    any class, whose title matches the technology rule. Returns the number of organizations given a portfolio."""
     n = 0
+    op = org_patents or {}
+    for oid, c in (op.get("orgs") or {}).items():
+        e = g.entities.get(oid)
+        if e is None or e["type"] != "org":
+            continue
+        e["portfolio"] = {**{k: c.get(k) for k in PORTFOLIO_FIELDS}, "years": op.get("years"), "source": "patentsview"}
+        n += 1
+        for (s_, p_, o_, b_), r in g.rels.items():
+            if s_ == oid and p_ == "active_in":
+                r.setdefault("a", {})["patents_all"] = (c.get("tech") or {}).get(o_.split(":", 1)[1], 0)
+    pf = rep.get("portfolio") or {}
     for c in pf.get("companies", []):
         oid = orgs.resolve(c["name"], "research report: patent portfolio")
-        g.entities[oid]["portfolio"] = {**{k: c.get(k) for k in PORTFOLIO_FIELDS}, "years": pf.get("years")}
-        n += 1
+        if "portfolio" not in g.entities[oid]:
+            g.entities[oid]["portfolio"] = {**{k: c.get(k) for k in PORTFOLIO_FIELDS}, "years": pf.get("years"),
+                                            "source": "research_report"}
+            n += 1
+    if op:
+        # organizations with no filing in the file: an observed zero, not a missing value
+        for e in g.entities.values():
+            if e["type"] == "org" and "portfolio" not in e:
+                e["portfolio"] = {"inventions": 0, "granted": 0, "defense_core": 0, "dod_funded": 0, "by_year": [],
+                                  "years": op.get("years"), "source": "patentsview", "matched_names": [], "recent": []}
     return n
 
 
@@ -600,13 +623,13 @@ def findings(rep: dict) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------------------------- build
-def build(report: dict, specifics: dict, snapshot: Path | None = None) -> dict:
+def build(report: dict, specifics: dict, snapshot: Path | None = None, org_patents: dict | None = None) -> dict:
     g = Graph()
     orgs = Orgs(g)
     add_reference(g, orgs)
     add_specifics(g, orgs, specifics)
     add_report(g, orgs, report)
-    with_portfolio = add_portfolio(g, orgs, report)
+    with_portfolio = add_portfolio(g, orgs, report, org_patents)
     added = add_snapshot(g, orgs, snapshot) if snapshot and snapshot.exists() else []
     add_missions(g)
     orgs.finish()
@@ -631,6 +654,7 @@ def build(report: dict, specifics: dict, snapshot: Path | None = None) -> dict:
         "version": VERSION,
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sources": {"research_report": report.get("computed_at"), "tech_specifics": specifics.get("computed_at"),
+                    "org_patents": (org_patents or {}).get("computed_at"),
                     "snapshot": [str(x) for x in added]},
         "windows": {"specifics": specifics.get("windows"), "new_since": specifics.get("new_since"),
                     "invention_years": report.get("invention", {}).get("years")},
@@ -652,7 +676,8 @@ def coverage(with_snapshot: bool, with_portfolio: bool = True) -> list[str]:
         "record pages.",
         "Patent records here are defense-core published applications (DoD-funded, DoD-owned or a military CPC class) "
         "that match a technology keyword rule. A company with no patent records here can still hold many patents: "
-        "its whole portfolio (all filings) is shown on the organization page when the research report includes it.",
+        "its whole portfolio (all filings, any class) is on the organization page, and technology tables show both "
+        "counts.",
         "Contract values are announced values (often ceilings), not spending; obligations come from USAspending/FPDS.",
         "Other Transaction performers behind consortium managers (ATI, NSTXL and others) are not visible.",
         "Subcontract visibility is limited to subawards the prime reported (FSRS).",
@@ -664,8 +689,8 @@ def coverage(with_snapshot: bool, with_portfolio: bool = True) -> list[str]:
                    "customers of the neo-primes, are added when the graph is built from a static API export "
                    "(--snapshot).")
     if not with_portfolio:
-        out.append("Company patent portfolios (all filings of the primes, neo-primes and scaled entrants) are not in "
-                   "this build: the research report predates them. Run ib-report, then ontology-build.")
+        out.append("Organization patent portfolios (all filings) are not in this build. Run "
+                   "python -m backend.patents.org_portfolios (or ib-report), then ontology-build.")
     return out
 
 
@@ -674,7 +699,8 @@ def run(snapshot: str | None = None, out: Path = OUT) -> dict:
     rep = json.loads((snap / "fixed" / "research_report.json").read_text(encoding="utf-8")) \
         if snap and (snap / "fixed" / "research_report.json").exists() else json.loads(REPORT.read_text(encoding="utf-8"))
     spec = json.loads(SPECIFICS.read_text(encoding="utf-8"))
-    o = build(rep, spec, snap)
+    op = json.loads(ORG_PATENTS.read_text(encoding="utf-8")) if ORG_PATENTS.exists() else None
+    o = build(rep, spec, snap, op)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(o, separators=(",", ":"), ensure_ascii=False, default=str), encoding="utf-8")
     return {"written": str(out), **o["counts"]}

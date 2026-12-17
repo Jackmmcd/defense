@@ -25,11 +25,19 @@ SORT = {"direct_value": "direct_announced_value", "awards": "award_count", "shar
 # whose patents sit in software, sensing or aircraft classes without a DoD funding statement (Anduril, Shield AI,
 # Skydio, Palantir) would otherwise show none. The defense-core subset is reported next to it on the profile.
 # Rolled up to the group when {cid} is the group key.
+# Owned = the company is an assignee OR an organization applicant (since the AIA the owner is often named only as
+# applicant on published applications; patents.applicants, matched in patents-flags).
+OWNED_DOCS = """
+    SELECT a.kind, a.doc_id, pm.company_id FROM patents.assignee_company_match pm
+    JOIN patents.assignees a ON a.assignee_id = pm.assignee_id
+    UNION
+    SELECT ap.kind, ap.doc_id, am.company_id FROM patents.applicant_company_match am
+    JOIN patents.applicants ap ON ap.organization = am.organization"""
 PATENT_SQL = """
-    SELECT {cid} AS company_id, count(DISTINCT a.doc_id) AS patent_count
-    FROM patents.assignee_company_match pm
-    JOIN patents.assignees a ON a.assignee_id = pm.assignee_id AND a.kind = 'g'
-    JOIN companies c0 ON c0.id = pm.company_id
+    SELECT {cid} AS company_id, count(DISTINCT o.doc_id) AS patent_count
+    FROM (""" + OWNED_DOCS + """) o
+    JOIN companies c0 ON c0.id = o.company_id
+    WHERE o.kind = 'g'
     GROUP BY 1"""
 NO_PATENTS_SQL = "SELECT NULL::int AS company_id, 0 AS patent_count WHERE false"
 
@@ -192,11 +200,10 @@ DEFENSE_CORE = "coalesce(f.dod_funded OR f.dod_owned OR f.defense_cpc_core, fals
 
 
 def company_patents(db: Session, ids: list[int]) -> dict:
-    """Granted patents the company or its group owns (any assignee position), with the defense-core subset."""
-    own = """WITH own AS (
-        SELECT DISTINCT a.kind, a.doc_id FROM patents.assignee_company_match pm
-        JOIN patents.assignees a ON a.assignee_id = pm.assignee_id
-        WHERE pm.company_id = ANY(:ids) AND a.kind = 'g')"""
+    """Granted patents the company or its group owns (any assignee or organization-applicant position), with the
+    defense-core subset."""
+    own = f"""WITH own AS (
+        SELECT DISTINCT o.kind, o.doc_id FROM ({OWNED_DOCS}) o WHERE o.company_id = ANY(:ids) AND o.kind = 'g')"""
     src = """FROM own JOIN patents.documents d ON d.kind = own.kind AND d.doc_id = own.doc_id
         LEFT JOIN patents.doc_flags f ON f.kind = own.kind AND f.doc_id = own.doc_id
         WHERE coalesce(d.withdrawn, false) = false"""
@@ -211,6 +218,7 @@ def company_patents(db: Session, ids: list[int]) -> dict:
         {src} ORDER BY d.filing_date DESC NULLS LAST, d.doc_id DESC LIMIT 10"""), {"ids": ids})] if by_year else []
     return {"total": sum(r["n"] for r in by_year), "defense_core": sum(r["defense_core"] for r in by_year),
             "dod_funded": sum(r["dod_funded"] for r in by_year), "by_year": by_year, "recent": recent,
-            "definition": "Granted US patents with the company (or a company in its group) among the owners, any "
+            "definition": "Granted US patents with the company (or a company in its group) among the assignees or "
+                          "organization applicants, any "
                           "patent class. Defense-core: DoD-funded, DoD-owned or in an inherently military patent class."}
 

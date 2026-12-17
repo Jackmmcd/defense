@@ -161,3 +161,16 @@ def test_company_portfolio_attaches_to_its_organization(report, spec):
     assert not any("not in this build" in c and "portfolio" in c for c in o["coverage"])
     # without the portfolio section the gap is stated, not shown as zero patents
     assert any("portfolios" in c and "not in this build" in c for c in build(report, spec)["coverage"])
+
+
+def test_org_patent_file_gives_every_org_a_portfolio_and_tech_counts(report, spec):
+    op = {"computed_at": "x", "years": [2010, 2024], "orgs": {"org:anduril": {
+        "inventions": 300, "granted": 180, "defense_core": 40, "dod_funded": 3, "by_year": [0] * 15,
+        "tech": {"counter_uas": 12}, "matched_names": ["Anduril Industries, Inc."], "recent": []}}}
+    o = build(report, spec, org_patents=op)
+    e = {x["id"]: x for x in o["entities"]}
+    assert e["org:anduril"]["portfolio"]["inventions"] == 300 and e["org:anduril"]["portfolio"]["source"] == "patentsview"
+    link = next(r for r in o["relations"] if r["s"] == "org:anduril" and r["o"] == "tech:counter_uas" and r["p"] == "active_in")
+    assert link["a"]["patents_all"] == 12 and link["a"]["patents"] == 0   # defense-core count unchanged
+    # every other org gets an observed zero rather than no data
+    assert all("portfolio" in x for x in o["entities"] if x["type"] == "org")

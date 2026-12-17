@@ -24,8 +24,10 @@ export interface Entity {
   obligations?: { fiscal_years: number[]; contracts: number[]; ot: number[]; total: number[]; provisional_fy?: number }
   /** Whole patent portfolio (all US filings, any assignee position) of a covered company: research report "portfolio". */
   portfolio?: { inventions: number; by_year: number[]; years: [number, number]; granted: number; defense_core: number
-    defense_core_share: number | null; dod_funded: number; first_filing_year: number | null; per_active_year: number
-    growth_pct: number | null; cpc_subclasses: number; top_areas: string[]; matched_names: string[] }
+    defense_core_share?: number | null; dod_funded: number; first_filing_year?: number | null; per_active_year?: number
+    growth_pct?: number | null; cpc_subclasses?: number; top_areas?: string[]; matched_names?: string[]
+    recent?: { kind: string; doc_id: string; title: string; year: number; defense_core: boolean }[]
+    source?: 'patentsview' | 'research_report' }
   // technology
   level?: 'area' | 'specific'; area?: string; group?: string; syn?: string; framework?: string; summary?: TechSummary
   years_contract?: { y: number; awards: number; value: number }[]; years_patent?: { y: number; n: number; complete: boolean }[]

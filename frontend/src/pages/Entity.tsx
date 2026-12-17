@@ -137,7 +137,7 @@ function RecordsTable({ o, recs, showOwner = true, limit = 50 }: { o: Ontology; 
 function PortfolioPanel({ p }: { p: NonNullable<Entity['portfolio']> }) {
   const [y0] = p.years
   return (
-    <Panel title="Patent portfolio, all filings" note={`US inventions filed ${p.years[0]}–${p.years[1]} with this company among the owners (any patent class; an application and its grant count once)`}>
+    <Panel title="Patent portfolio, all filings" note={`US inventions filed ${p.years[0]}–${p.years[1]} with this organization among the owners (any patent class; an application and its grant count once). ${p.source === 'research_report' ? 'Research report portfolio.' : 'USPTO PatentsView, disambiguated owner names.'} Recent filing years are incomplete (18-month publication delay).`}>
       <Figures items={[
         { label: 'Inventions', value: int(p.inventions), note: p.first_filing_year ? `first filed ${p.first_filing_year}` : undefined },
         { label: 'Granted', value: int(p.granted) },
@@ -146,7 +146,11 @@ function PortfolioPanel({ p }: { p: NonNullable<Entity['portfolio']> }) {
       ]} />
       {p.inventions > 0 && <div className="mt-3"><ColumnChart measure="award_count" series={['Inventions']} height={160}
         data={p.by_year.map((n, i) => ({ x: String(y0 + i), Inventions: n }))} /></div>}
-      {p.matched_names?.length > 0 && <p className="mt-2 text-[11.5px] text-muted">Owner names matched: {p.matched_names.join('; ')}</p>}
+      {(p.recent?.length ?? 0) > 0 && <ul className="mt-3 divide-y divide-line text-[12.5px]">{p.recent!.map((r) => (
+        <li key={`${r.kind}${r.doc_id}`} className="flex items-baseline justify-between gap-3 py-1.5">
+          <a className="text-accent-ink hover:underline" href={`https://patents.google.com/patent/US${r.doc_id}${r.kind === 'p' ? 'A1' : ''}`} target="_blank" rel="noreferrer">{r.title || `US ${r.doc_id}`}</a>
+          <span className="shrink-0 text-[11px] text-muted">{r.year}{r.defense_core ? ' · defense-core' : ''}</span></li>))}</ul>}
+      {(p.matched_names?.length ?? 0) > 0 && <p className="mt-2 text-[11.5px] text-muted">Owner names matched: {p.matched_names!.join('; ')}</p>}
     </Panel>)
 }
 
@@ -168,7 +172,7 @@ function OrgView({ o, e, tab }: { o: Ontology; e: Entity; tab: string }) {
         { label: 'Contract records', value: int(contracts.length), note: 'in this graph', to: '?tab=procurement' },
         { label: 'OT agreements', value: int(otas.length), to: '?tab=procurement' },
         e.portfolio
-          ? { label: 'Patents (all filings)', value: int(e.portfolio.inventions), note: `${e.portfolio.years[0]}–${e.portfolio.years[1]} · ${int(patents.length)} in graph`, to: '?tab=patents' }
+          ? { label: 'Patents (all filings)', value: int(e.portfolio.inventions), note: `filed ${e.portfolio.years[0]}–${e.portfolio.years[1]} · ${int(e.portfolio.defense_core)} defense-core`, to: '?tab=patents' }
           : { label: 'Patent records', value: int(patents.length), note: 'defense-core, tech-matched', to: '?tab=patents' },
         { label: 'Relationships', value: int(e.degree), to: '?tab=relationships' },
       ]} />
@@ -272,18 +276,26 @@ function OrgView({ o, e, tab }: { o: Ontology; e: Entity; tab: string }) {
   return null
 }
 
+/** Patents on a technology link: defense-core applications matched by the rule, then all filings matched by title. */
+function PatentCell({ a }: { a: Record<string, unknown> }) {
+  const all = a.patents_all as number | undefined
+  return <>{int(a.patents as number)}{all != null && <span className="text-muted" title="All filings of the organization whose title matches the technology rule, any patent class"> / {int(all)}</span>}</>
+}
+const PATENT_HEAD = 'Patents (defense / all)'
+const patentRank = (a: Record<string, unknown>) => Number(a.patents ?? 0) * 1e6 + Number(a.patents_all ?? 0)
+
 function TechExposure({ o, e, compact = false }: { o: Ontology; e: Entity; compact?: boolean }) {
   const rows = rels(o, e.id, 'out', 'active_in').map((r) => ({ r, t: o.byId.get(r.o)!, a: r.a ?? {} }))
-    .sort((x, y) => Number(y.a.value ?? 0) - Number(x.a.value ?? 0) || Number(y.a.patents ?? 0) - Number(x.a.patents ?? 0))
+    .sort((x, y) => Number(y.a.value ?? 0) - Number(x.a.value ?? 0) || patentRank(y.a) - patentRank(x.a))
   return (
-    <Table head={['Technology', 'Area', 'Awards', 'Announced $', 'Patents', 'First seen', ...(compact ? [] : ['Role'])]} minWidth={compact ? 520 : 720}>
+    <Table head={['Technology', 'Area', 'Awards', 'Announced $', PATENT_HEAD, 'First seen', ...(compact ? [] : ['Role'])]} minWidth={compact ? 560 : 760}>
       {rows.slice(0, compact ? 8 : undefined).map(({ r, t, a }) => (
         <tr key={t.id}>
           <td className={td}><EntityLink e={t} chip={false} />{a.new ? <span className="ml-1.5 border border-accent/60 px-1 font-mono text-[9.5px] text-accent-ink">NEW</span> : null}</td>
           <td className={`${td} text-[11.5px] text-ink-2`}>{o.byId.get(`tech:area.${t.area}`)?.name}</td>
           <td className={`${td} tabular`}>{int(a.awards as number)}</td>
           <td className={`${td} tabular`}>{a.value ? usdShort(a.value as number) : '–'}</td>
-          <td className={`${td} tabular`}>{int(a.patents as number)}</td>
+          <td className={`${td} tabular whitespace-nowrap`}><PatentCell a={a} /></td>
           <td className={`${td} tabular`}>{String(a.first_seen ?? '–')}</td>
           {!compact && <td className={`${td} text-[11px] text-muted`}>{((a.roles as string[]) ?? []).join(', ').replace(/_/g, ' ')} <span title={relDetail(r)} /></td>}
         </tr>))}
@@ -326,7 +338,7 @@ function TechView({ o, e, tab }: { o: Ontology; e: Entity; tab: string }) {
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel title="Leading contract recipients" note="By announced value of matched awards"><ActorList o={o} rows={actors.filter((x) => x.a.awards).sort((a, b) => Number(b.a.value) - Number(a.a.value))} metric={(a) => `${usdShort(a.value as number)} · ${a.awards} award${Number(a.awards) === 1 ? "" : "s"}`} /></Panel>
-        <Panel title="Leading inventors" note="By matched patent applications"><ActorList o={o} rows={actors.filter((x) => x.a.patents).sort((a, b) => Number(b.a.patents) - Number(a.a.patents))} metric={(a) => `${a.patents} application${Number(a.patents) === 1 ? "" : "s"}`} /></Panel>
+        <Panel title="Leading inventors" note="By matched defense-core applications, then all filings whose title matches"><ActorList o={o} rows={actors.filter((x) => x.a.patents || x.a.patents_all).sort((a, b) => patentRank(b.a) - patentRank(a.a))} metric={(a) => `${a.patents} defense-core${a.patents_all != null ? ` · ${a.patents_all} all` : ''}`} /></Panel>
         <Panel title={`Emerging organizations (first seen ${o.windows.new_since}+)`} note="Not a traditional prime, government or university"><ActorList o={o} rows={actors.filter((x) => x.a.new)} metric={(a) => `first ${a.first_seen}`} /></Panel>
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
@@ -339,11 +351,11 @@ function TechView({ o, e, tab }: { o: Ontology; e: Entity; tab: string }) {
     </div>)
   if (tab === 'organizations') return (
     <Panel title="Organizations active in this technology" note="From the technology's leaders, new entrants and inventors lists">
-      <Table head={['Organization', 'Cohort', 'Awards', 'Announced $', 'Patents', 'First seen', 'Evidence']} minWidth={760}>
-        {actors.sort((a, b) => Number(b.a.value ?? 0) - Number(a.a.value ?? 0) || Number(b.a.patents ?? 0) - Number(a.a.patents ?? 0)).map(({ r, org, a }) => (
+      <Table head={['Organization', 'Cohort', 'Awards', 'Announced $', PATENT_HEAD, 'First seen', 'Evidence']} minWidth={800}>
+        {actors.sort((a, b) => Number(b.a.value ?? 0) - Number(a.a.value ?? 0) || patentRank(b.a) - patentRank(a.a)).map(({ r, org, a }) => (
           <tr key={org.id}><td className={td}><EntityLink e={org} chip={false} />{a.new ? <span className="ml-1.5 border border-accent/60 px-1 font-mono text-[9.5px] text-accent-ink">NEW</span> : null}</td>
             <td className={td}><CohortTag o={o} cohort={org.cohort} /></td><td className={`${td} tabular`}>{int(a.awards as number)}</td>
-            <td className={`${td} tabular`}>{a.value ? usdShort(a.value as number) : '–'}</td><td className={`${td} tabular`}>{int(a.patents as number)}</td>
+            <td className={`${td} tabular`}>{a.value ? usdShort(a.value as number) : '–'}</td><td className={`${td} tabular whitespace-nowrap`}><PatentCell a={a} /></td>
             <td className={`${td} tabular`}>{String(a.first_seen ?? '–')}</td><td className={td}><LevelBadge level={r.l} o={o} /></td></tr>))}
       </Table></Panel>)
   if (tab === 'records') return <Panel title="Matched records" note="Contract announcements and patent applications matched by the technology rule (source records; up to 10 per organization)"><RecordsTable o={o} recs={recs} limit={200} /></Panel>
