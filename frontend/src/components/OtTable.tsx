@@ -67,7 +67,7 @@ export function OtTable({ rows, showCompany = true }: { rows: OtAgreement[]; sho
                 <div className="text-xs text-muted">{r.transaction_count} action{r.transaction_count === 1 ? '' : 's'}</div>
               </td>
               {showCompany && <td className={td}>
-                {r.company_id ? <Link to={`/companies/${r.company_id}`} className="font-medium hover:text-accent-ink hover:underline">{r.vendor_name}</Link> : r.vendor_name}
+                {r.company_id ? <Link to={`/company/db/${r.company_id}`} className="font-medium hover:text-accent-ink hover:underline">{r.vendor_name}</Link> : r.vendor_name}
                 {r.company_name && r.company_name.toUpperCase() !== (r.vendor_name ?? '').toUpperCase() && <div className="text-xs text-muted">matched to {r.company_name}</div>}
               </td>}
               <td className={td}><OtKind row={r} /></td>

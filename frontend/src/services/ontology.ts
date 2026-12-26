@@ -153,14 +153,14 @@ export const MECHANISMS: Record<string, string> = {
 
 // ------------------------------------------------------------------------------------------- vocabulary
 export const TYPE: Record<EType, { label: string; plural: string; code: string; base: string }> = {
-  org: { label: 'Organization', plural: 'Organizations', code: 'ORG', base: '/organizations' },
-  technology: { label: 'Technology', plural: 'Technologies', code: 'TEC', base: '/technologies' },
-  patent: { label: 'Patent', plural: 'Patents', code: 'PAT', base: '/patents/record' },
-  contract: { label: 'Contract', plural: 'Contracts', code: 'CON', base: '/contracts' },
-  ota: { label: 'OT agreement', plural: 'OT agreements', code: 'OTA', base: '/ota' },
-  agency: { label: 'Agency', plural: 'Agencies', code: 'AGY', base: '/agencies' },
-  branch: { label: 'Military branch', plural: 'Military branches', code: 'BR', base: '/agencies' },
-  priority: { label: 'Strategic priority', plural: 'Strategic priorities', code: 'PRI', base: '/priorities' },
+  org: { label: 'Company', plural: 'Companies', code: 'CO', base: '/company' },
+  technology: { label: 'Technology', plural: 'Technologies', code: 'TEC', base: '/technology' },
+  patent: { label: 'Patent', plural: 'Patents', code: 'PAT', base: '/patent' },
+  contract: { label: 'Contract', plural: 'Contracts', code: 'CON', base: '/contract' },
+  ota: { label: 'OT agreement', plural: 'OT agreements', code: 'OT', base: '/ot' },
+  agency: { label: 'Agency', plural: 'Agencies', code: 'AGY', base: '/agency' },
+  branch: { label: 'Military branch', plural: 'Military branches', code: 'BR', base: '/agency' },
+  priority: { label: 'Strategic priority', plural: 'Strategic priorities', code: 'PRI', base: '/search' },
 }
 export const TYPE_ORDER: EType[] = ['org', 'technology', 'priority', 'agency', 'branch', 'contract', 'ota', 'patent']
 
@@ -171,7 +171,8 @@ const TYPE_OF_PREFIX = Object.fromEntries(Object.entries(PREFIX).map(([t, p]) =>
 export const typeOfId = (id: string): EType | undefined => TYPE_OF_PREFIX[id.slice(0, id.indexOf(':'))]
 export const hrefOf = (id: string) => {
   const t = typeOfId(id)
-  return `${t ? TYPE[t].base : '/explore'}/${encodeURIComponent(keyOf(id))}`
+  if (!t || t === 'priority') return `/search?q=${encodeURIComponent(keyOf(id).replace(/[_.-]+/g, ' '))}`
+  return `${TYPE[t].base}/${encodeURIComponent(keyOf(id))}`
 }
 /** Route params back to an entity id (agencies and branches share /agencies/:key). */
 export function idFromRoute(o: Ontology, type: EType, key: string): string | undefined {

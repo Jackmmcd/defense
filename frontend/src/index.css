@@ -79,3 +79,6 @@ mark.evidence-active { background: color-mix(in oklab, var(--s4) 45%, transparen
 .eyebrow { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .eyebrow-accent { color: var(--accent-ink); }
 ::selection { background: color-mix(in oklab, var(--accent) 35%, transparent); }
+
+/* Query words inside results: bold, no background, like a search engine snippet. */
+mark.hl { background: transparent; color: inherit; font-weight: 600; }

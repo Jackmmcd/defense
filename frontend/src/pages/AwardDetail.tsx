@@ -117,7 +117,7 @@ export default function AwardDetail() {
                   <td className={td}>{c.published_name}{c.small_business_marker && <span title="Marked * (small business) in source" className="ml-1 text-xs text-muted">*SB</span>}
                     {c.affiliation_text && <div className="text-xs text-muted">{c.affiliation_text} (as published)</div>}</td>
                   <td className={td}>{c.published_location ?? '-'}</td>
-                  <td className={td}>{c.company_id ? <Link className="text-accent-ink hover:underline" to={`/companies/${c.company_id}`}>{c.canonical_name}</Link> : '-'}
+                  <td className={td}>{c.company_id ? <Link className="text-accent-ink hover:underline" to={`/company/db/${c.company_id}`}>{c.canonical_name}</Link> : '-'}
                     <div className="text-xs text-muted">{label(c.match_method)} {c.match_confidence != null && `(${Number(c.match_confidence).toFixed(2)})`}</div></td>
                   <td className={`${td} font-mono text-xs`}>{c.company_contract_number ?? '-'}</td>
                 </tr>))}</tbody></table>
@@ -180,7 +180,7 @@ export default function AwardDetail() {
             <Card title="Related contract actions" pad={false}>
               <table className="w-full text-[13px]"><tbody>{d.related.map((r) => (
                 <tr key={r.id} className="border-b border-line last:border-0 hover:bg-surface-2">
-                  <td className={`${td} whitespace-nowrap`}><Link to={`/awards/${r.id}`} className="text-accent-ink hover:underline">{date(r.announcement_date)}</Link></td>
+                  <td className={`${td} whitespace-nowrap`}><Link to={`/award/${r.id}`} className="text-accent-ink hover:underline">{date(r.announcement_date)}</Link></td>
                   <td className={td}>{label(r.action_type)}<div className="text-xs text-muted">{r.relation}</div></td>
                   <td className={`${td} text-right tabular`}>{usd(r.announced_value)}</td></tr>))}</tbody></table>
             </Card>)}
