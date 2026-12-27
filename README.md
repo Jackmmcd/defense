@@ -2,7 +2,7 @@
 
 Turns U.S. Department of Defense daily contract announcements
 (`https://www.war.gov/News/Contracts/`) into an auditable, normalized PostgreSQL
-dataset with a React research interface.
+dataset with a search interface (Defense Index).
 
 The design follows the Orange Book normalization approach:
 
@@ -362,30 +362,39 @@ FastAPI with OpenAPI docs at `/docs`. Endpoints:
 - `POST /api/companies/merge`
 - `GET /api/audit-log`
 
-## 8. Frontend
+## 8. Frontend: Defense Index (search)
 
-React, TypeScript, Vite, Tailwind v4 and Recharts. The interface is an intelligence navigation
-platform over one entity graph (section 15). Its sections:
+React, TypeScript, Vite and Tailwind v4. The interface is a search tool and nothing else: type a
+company or a technology and see its contracts, Other Transaction agreements and patents, then
+follow any result to its own page.
 
 | Route | What it is |
 |---|---|
-| `/` Overview | "What would you like to understand about the defense industrial base?": universal search, six investigation entry points, a compact research briefing (every finding links to its evidence) and graph coverage |
-| `/explore` Explore | Three-panel explorer: filters, results and analysis, context and evidence. All state is in the URL |
-| `/technologies`, `/technologies/:key` | The 14 NSSTS areas and their specific technologies; area and technology profiles |
-| `/organizations`, `/organizations/:key` | Resolved organizations (company groups, universities, government owners) and their profiles |
-| `/procurement` | Obligations by recipient type and concentration, prototype OTs, the invention–procurement gap, buyers |
-| `/patents`, `/patents/record/:key` | Defense invention by definition, patent records |
-| `/contracts/:key`, `/ota/:key` | Contract and Other Transaction records |
-| `/agencies(/:key)`, `/priorities(/:key)` | Buyers and owners; national-security priorities |
-| `/research`, `/findings(/:id)` | The curated research report (unchanged content) and one page per finding with its drill-down |
-| `/companies(/:id)`, `/awards/:id` | The contractor directory and announcement record pages from the database snapshot (kept) |
+| `/` | The search box, a scope picker (all, companies, technologies, contracts, OTs, patents) and starting points drawn from the data |
+| `/search?q=…&in=…` | Results with a tab per kind and counts. "All" shows the best companies, technologies and records; the right-hand panel summarizes the company or technology the query most likely names |
+| `/company/:key` | Company profile: key figures, activity by year, and tabs for contracts, OT agreements, patents, technologies and related companies (each list filterable by text and year, and sortable) |
+| `/company/db/:id` | A contractor that is only in the database directory (opens the graph profile instead when the graph knows it) |
+| `/technology/:key` | Technology profile: the companies working on it, ranked, and its tagged contracts, OTs and patents |
+| `/contract/:key`, `/ot/:key`, `/patent/:key` | One record: facts, awardees, technologies, source links, more from the same company, similar records |
+| `/agency/:key` | Records a buying agency bought, and the companies behind them |
+| `/award/:id` | The original announcement beside its extracted fields (database) |
 
-The header search (`/` focuses it) covers every entity type and the findings. Enter opens the
-highlighted result or an exact name match; anything else becomes an explorer query. Pages are
-code-split, so the first screen loads only the shell (about 115 KB gzipped).
+**How search works** (`frontend/src/services/search.ts`). Every word of the query must match a
+name, a published alias, a technology synonym, an identifier (PIID, patent number, award id) or a
+record description. Matches are then expanded along the graph, as a search engine follows
+links: a strong company match also returns that company's records, and a technology match returns
+the records tagged to it and the companies active in it. Expanded results say why they are there
+("Technology: Counter-drone (C-UAS)", "Active in Hypersonic weapons").
 
-Charts use the validated reference palette in fixed order, with light and dark
-themes and a table view toggle.
+**Graph plus database** (`frontend/src/services/live.ts`). The entity graph is bundled, so search
+always works. When the API (or a static export) is reachable, results also include the full
+contractor directory, and with the live API every announced award and FPDS Other Transaction
+(full text), and company pages add the complete award history and OT modification history. When
+it is not reachable those sections are simply absent.
+
+Links to the earlier research platform (`/organizations/:key`, `/technologies/:key`,
+`/companies/:id`, `/awards/:id`, ...) redirect to the matching pages. The curated research,
+explorer and findings pages were removed from the interface; their backend endpoints remain.
 
 ## 9. Tests
 
@@ -700,29 +709,10 @@ plus a page with its drill-down:
 Every statistic on `/research` links to its finding, and the "Statements" section lists each
 fact, association and interpretation with its evidence link.
 
-### Explorer (`/explore`)
+### In the interface
 
-**Left panel, filters:**
-- entity type, search within, technology area or technology, time period;
-- organization classification, military branch or agency, procurement mechanism;
-- evidence quality, strategic priority;
-- record mix (patents and procurement / patents only / procurement only, new entrant, minimum areas);
-- gap pattern.
-
-Filters that do not apply to the chosen type are greyed out. Eight preset questions cover the
-relationship-discovery questions, for example "Which hold IP but show no observable procurement
-here?" and "Which newer entrants receive prototype funding?".
-
-**Centre panel:**
-- research findings relevant to the filters;
-- sortable results and a classification mix;
-- comparison of up to four entities.
-
-**Right panel:** a contextual preview with key figures, relations and their evidence, and a link to
-the full profile.
-
-All of it, including the selection and comparison, is in the URL. The Explore tab returns to the
-last investigation.
+The graph is what the search tool (section 8) queries. The former explorer, research and findings
+pages are no longer part of the interface.
 
 ### Remaining limitations
 
